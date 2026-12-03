@@ -1,300 +1,296 @@
-# Mirza Real Estate v2: Frontend Design Implementation Plan (Plan 1 of 5)
+# Mirza Real Estate v2: Frontend Implementation Plan (Plan 1 of 4)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Produce the approved visual design of the public site as a static, checked prototype in `design/` (home page plus five page templates), built with the `design-taste-frontend` skill, ready to be ported into Next.js components in Plan 3.
+**Goal:** Build the complete public front end of the Mirza Real Estate site as a Next.js app that replicates shannonmccarthyteam.com's design with Mirza's content, running on typed mock data so every route can be reviewed in a browser before the CMS exists.
 
-**Architecture:** A static multi-page prototype using the taste-skill kit (`system.css`, `system.js`, motion, moments, photos) copied into `design/assets`. Each page is a self-contained HTML file that passes the kit's checker, layout check, perf check and gate. A handoff document records the dealt tokens, components and section recipes so the Next.js port reproduces them exactly.
+**Architecture:** Next.js 16 App Router with TypeScript and Tailwind CSS v4. Pages are server components reading from a typed mock-data module (`src/data/`) whose interfaces match the Payload collections in spec 7.4, so Plan 2 swaps the data source without touching components. Forms are client components calling server actions that validate and, for now, log the lead. Playwright end-to-end tests pin each route's structure; Vitest pins data and utility behaviour.
 
-**Tech Stack:** Static HTML/CSS/JS, taste-skill kit (Node 22, headless Chrome), Google Fonts (Montserrat, Inter), free-license stand-in photography via `photos.mjs`.
+**Tech Stack:** Next.js 16.5, React 19, TypeScript, Tailwind CSS v4, next/font (Bebas Neue, Open Sans), Vitest, Playwright, ESLint.
 
-**Spec:** `docs/superpowers/specs/2026-12-03-mirza-site-design.md` (sections 7.2, 7.3, 7.5 hero/empty states, 7.8 stand-ins, 7.9 maps fallback).
+**Spec:** `docs/superpowers/specs/2026-12-03-mirza-site-design.md` (sections 7.2, 7.3, 7.6, 7.7, 7.8, 7.9). Design reference: `docs/research/model-site-design.md` (measured tokens and section recipes). Content sources: `docs/research/2026-12-03-site-analysis.md`, `old-site/`.
 
-Other plans (written after this one ships): Plan 2 Payload foundation and content model; Plan 3 Next.js public site (port of this design, wired to Payload); Plan 4 dashboard and lead flow; Plan 5 content load, QA, launch.
-
-Scope of this plan: the home page and five templates (listing detail, community, sell with valuation form, team bio, blog post). The remaining routes in spec 7.3 (listings index, communities index, blog index and category, testimonials, resources, vendors, contact, consulting, about, compliance pages) are grid or list pages assembled in Plan 3 from the cards, lists and forms this plan designs; the handoff names which component each uses.
+Other plans: Plan 2 Payload collections, admin, seed and data-source swap; Plan 3 dashboard overview, leads workflow, email, Turnstile, maps; Plan 4 content load, QA, DNS cutover, handover.
 
 ## Global Constraints
 
-- Kind: **service**, site-kind **other** (people hire the Mirza team to buy or sell a home). No shader effects, scenes, grounds or loops; photographs, flat colour, type, hero entrance, dealt moments, hover layer only.
-- Brand colours go in through `start.mjs brand`: bg `#FFFFFF`, ink `#1A1A1A`, accent `#EBAA01`, surface `#FAF8F3`, muted (dark green band) `#143A1C`. Never violet.
-- Type: Montserrat 700/800 uppercase display, Inter 400/500 body 17px (spec 7.2). Radius: `soft` per the deal, square corners on cards per spec (set `--radius-card: 0`) only if the kit allows it; otherwise the dealt `soft` stands and is noted in the handoff.
-- House rule 9 applies to the prototype: contacts on `.example`, phone not in a real format, address "Northern Blvd, Manhasset". Real contact data is injected by the CMS in Plan 3.
-- No invented reviews, stats or claims. Testimonial sections use a visibly marked "stand-in review" block that the checker accepts, or omit quotes and show the section frame with the "Read our reviews" action. Stats sections stay out until client sign-off (spec 7.10).
-- Every stand-in photograph is listed in `design/STAND-INS.md` with its source and the frame it fills.
-- Every page passes: `copy-lint` (no FAIL), `consistency.mjs` (no FAIL), `check.mjs` (no finding), `perf.mjs` (no FAIL row), `gate.mjs` last line `GATE: PASS` or `GATE: OPEN`.
-- No edits to `design/assets/` kit files. Page CSS only where a reference allows it.
-- Git: commit after every task. Initialise the repo in Task 1.
+- Design: replicate the model site's structure and type per `docs/research/model-site-design.md`. Accent mapping: model steel blue `#3E5D71` becomes primary green `#143A1C`; gold `#EBAA01` is the accent (badges, hover states, heading underlines, icon discs). Footer `#1F1F1F`. Paper band `#F3F4F2`. Square corners everywhere. Never copy the model's code, images or copy.
+- Fonts: Bebas Neue for headings, nav, buttons, labels, intro paragraphs and card text; Open Sans for form inputs, long article bodies and bios (ruling: readability for long text). Both via `next/font/google`.
+- Brokerage line is `[BROKERAGE]` placeholder-free: use "eXp Realty" in mock data with a `// TODO client Q1` comment in `src/data/site.ts` only; nothing bracketed renders.
+- No stats or superlatives in mock content (spec 7.10). Testimonials in mock data are marked `approved: false` except two clearly labelled sample reviews used only in development, and the reviews section renders only `approved` items.
+- Listings surfaces render the designed empty state when there are zero published listings (spec 7.8). Mock data ships with 6 sample listings flagged `isStandIn: true`; a `NEXT_PUBLIC_SHOW_STANDINS` env toggle hides them to exercise the empty state.
+- Every image uses `next/image` with width and height. Stand-in photos live in `public/images/stand-ins/` and are listed in `docs/stand-ins.md`.
+- Accessibility: landmarks, skip link, keyboard-navigable menus and carousels, visible focus, alt text on every image, AA contrast.
+- Each public form: Turnstile placeholder slot (no key yet), honeypot field, server action with validation, success state only after the action resolves.
+- Tests: Vitest for `src/data` and `src/lib`; Playwright for routes. `npm test` runs Vitest; `npm run e2e` runs Playwright against `next dev` on port 3000.
+- Commit after every task on branch `design/frontend`. Attribution line per the session rule.
 
 ## Review Focus
 
-1. Zero real listings at launch (spec 7.8): the home listings tabs and the listings template must show the designed empty state (MLS search card + contact CTA), not a blank grid. Test: Task 4 Step 6 and Task 6 Step 4 render the empty state and the checker finds no `empty-area`.
-2. 390px phone: hero search input and the two hero actions stack full-width, the sticky call/text bar does not cover the footer or any form button. Test: Task 5 Step 2 `check.mjs` at 390x844 and gate walk at 320 report no `collide` or `tap-size`.
-3. Long headline in the hero (a 90-character H1 set uppercase Montserrat) must not overflow at 768 or 390. Test: Task 4 Step 7 uses the real spec headline and `check.mjs` reports no `spill` or `off-viewport`.
-4. Reduced motion: hero entrance and dealt moments rest and nothing stays hidden. Test: Task 5 Step 2 `consistency.mjs` ids `reduced-motion`, `hidden-content` pass.
-5. Keyboard: skip link first, menu button states, every form field labelled, focus ring visible above the sticky header. Test: Task 5 Step 2 ids `skip-link`, `menu-toggle`, `field-label`, `focus-ring` pass on every page.
+1. Zero listings: `/`, `/buy`, `/listings`, `/communities/[slug]` show the empty state with the MLS search card and a contact CTA, never an empty grid. Test: Task 6 Step 1 e2e runs with `NEXT_PUBLIC_SHOW_STANDINS=false`.
+2. Mobile 390px: header collapses to the hamburger, the hero search bar moves below the hero, listing and CTA cards stack, the footer stacks, nothing overflows horizontally. Test: Task 4 Step 1 and Task 5 Step 1 e2e at 390x844 assert `document.documentElement.scrollWidth <= 390`.
+3. Keyboard: Tab reaches the skip link first; nav dropdowns open on Enter and close on Escape; the mobile menu traps focus while open. Test: Task 4 Step 1 e2e.
+4. Valuation funnel: refreshing on step 2 or 3 keeps entered values (sessionStorage); submitting with an invalid email shows the error under the field and does not advance. Test: Task 7 Step 1 e2e.
+5. Unknown slugs: `/listings/nope`, `/communities/nope`, `/blog/nope`, `/about/team/nope` return the site's 404 page with status 404, not a crash. Test: Task 11 Step 1 e2e.
 
 ---
 
-### Task 1: Repo, kit and gate
+### Task 1: Scaffold, fonts, tokens, test runners
 
 **Files:**
-- Create: `.gitignore`, `design/assets/**` (copied kit), `design/.taste-skill/` (histories, chrome profiles), `design/index.html` (starter copy, untouched yet)
+- Create: `package.json`, `next.config.ts`, `tsconfig.json`, `postcss.config.mjs`, `eslint.config.mjs`, `src/app/layout.tsx`, `src/app/page.tsx` (placeholder), `src/app/globals.css`, `src/lib/fonts.ts`, `vitest.config.ts`, `playwright.config.ts`, `e2e/smoke.spec.ts`, `src/lib/__tests__/tokens.test.ts`, `.env.example`
+- Modify: `.gitignore` (add `.next/`, `node_modules/`, `test-results/`, `playwright-report/`, `.env*.local`)
 
 **Interfaces:**
-- Produces: `design/` as the taste-skill project folder; every later `node <skill>/...` command runs from `design/`.
+- Produces: `src/lib/fonts.ts` exporting `bebas` and `openSans` (next/font objects with CSS variables `--font-display`, `--font-body`); `globals.css` defining `@theme` tokens `--color-primary: #143A1C`, `--color-accent: #EBAA01`, `--color-ink: #1F1F1F`, `--color-paper: #F3F4F2`, `--font-display`, `--font-body`; npm scripts `dev`, `build`, `start`, `lint`, `test`, `e2e`.
 
-- [ ] **Step 1: Initialise git and ignore generated folders**
-
-```bash
-cd f:/project/mirzarsp && git init -b main
-printf 'node_modules/\n.playwright-mcp/\ndesign/.taste-skill/chrome-*/\ndesign/shots/\n*.zip\n' > .gitignore
-git add -A && git commit -m "chore: research, design spec, old-site mirror, frontend design plan"
-```
-
-Expected: one commit on `main`.
-
-- [ ] **Step 2: Copy the kit and starter**
+- [ ] **Step 1: Scaffold Next.js into the project root**
 
 ```bash
-mkdir -p design && cp -r "C:/Users/fahad/.claude/skills/design-taste-frontend/assets" design/assets && cp design/assets/starter.html design/index.html
+cd f:/project/mirzarsp && npx --yes create-next-app@16.5.0 _scaffold --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --no-git --turbopack --yes
 ```
 
-Expected: `design/assets/system.css` exists; `design/index.html` is the untouched starter.
+Then move `_scaffold/*` and `_scaffold/.*` (not `.git`) into the root, delete `_scaffold`, merge `.gitignore` entries.
 
-- [ ] **Step 3: Arm the gate from `design/`**
+Expected: `npm run build` succeeds from the root.
+
+- [ ] **Step 2: Write the failing token test**
+
+`src/lib/__tests__/tokens.test.ts`:
+```ts
+import { readFileSync } from 'node:fs';
+import { describe, it, expect } from 'vitest';
+describe('design tokens', () => {
+  const css = readFileSync('src/app/globals.css', 'utf8');
+  it('defines the Mirza palette', () => {
+    expect(css).toMatch(/--color-primary:\s*#143A1C/i);
+    expect(css).toMatch(/--color-accent:\s*#EBAA01/i);
+    expect(css).toMatch(/--color-ink:\s*#1F1F1F/i);
+    expect(css).toMatch(/--color-paper:\s*#F3F4F2/i);
+  });
+  it('maps the display and body font variables', () => {
+    expect(css).toMatch(/--font-display:\s*var\(--font-bebas\)/);
+    expect(css).toMatch(/--font-body:\s*var\(--font-open-sans\)/);
+  });
+});
+```
+
+- [ ] **Step 3: Install and configure Vitest; run the test to verify it fails**
 
 ```bash
-cd design && node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/gate.mjs" --start index.html --kind service --category "home buying and selling representation on Long Island and in Queens" --primary "Get your home value"
+npm i -D vitest @vitejs/plugin-react jsdom @testing-library/react @testing-library/jest-dom
+npx vitest run src/lib/__tests__/tokens.test.ts
 ```
 
-Expected: gate reports armed (`GATE: SETUP` or armed state), no error.
+Expected: FAIL (tokens not in `globals.css`).
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 4: Add fonts and tokens**
+
+`src/lib/fonts.ts`: `Bebas_Neue({ weight: '400', subsets: ['latin'], variable: '--font-bebas' })` and `Open_Sans({ subsets: ['latin'], variable: '--font-open-sans' })`. `layout.tsx` puts both variables on `<html>`. `globals.css`: `@import "tailwindcss";` then `@theme { ... }` with the tokens above, `body { font-family: var(--font-body); color: var(--color-ink); }`, `h1,h2,h3,h4,.display { font-family: var(--font-display); text-transform: uppercase; }`.
+
+- [ ] **Step 5: Run the token test to verify it passes**
 
 ```bash
-git add design .gitignore && git commit -m "chore(design): taste-skill kit and armed gate"
+npx vitest run src/lib/__tests__/tokens.test.ts
 ```
 
----
+Expected: PASS.
 
-### Task 2: Fact sheet, voice card and all copy
-
-**Files:**
-- Create: `design/COPY.md` (fact sheet, voice card, every page's copy in section order), `design/names.json` (empty object; no coined name is needed, brand is the client's)
-
-**Interfaces:**
-- Consumes: spec 7.3 (routes and section lists), research notes (old-site copy, seller guide doc text), `references/copy.md`, `copy-voice.md`, `copy-registers.md`, `copy-moves.md`.
-- Produces: `design/COPY.md` with one `## <page>` per page and one `### <section id>` per section; Tasks 4 and 6 paste from it verbatim.
-
-- [ ] **Step 1: Read `copy.md`, `copy-voice.md`, `copy-registers.md`, `copy-moves.md`, `system.md`, `layout-v4.md`, `sections.md` in full** (skill requirement before the first page).
-
-- [ ] **Step 2: Write the fact sheet at the top of `COPY.md`**
-
-Facts only from the research: team of two partners (Mamun Mirza, Nazneen Mirza), Long Island and Queens, office on Northern Blvd in Manhasset, services (buying, selling, consulting, investment), tools offered (home value report, down-payment assistance, mortgage partner), seller-guide content (five value factors, pricing, condition, staging), consulting pillars. Brokerage line written as `[BROKERAGE]` until the client answers spec Q1. No stats.
-
-- [ ] **Step 3: Write the voice card and pick a register** from `copy-registers.md`; record it on one line.
-
-- [ ] **Step 4: Write the home copy** in section order (spec 7.3 `/` row): hero H1 naming the category and the buyer ("Buy or sell your home on Long Island and in Queens with the Mirza team"), one hard fact on the first screen (office in Manhasset, serving Nassau, Suffolk and Queens), search placeholder, two hero actions ("Search homes", "Get your home value"), intro, listings tabs headings and the empty-state copy ("No listings on the site right now. Search every MLS listing or ask us about off-market homes."), three CTA tiles, communities heading, partners heading, reviews heading with "Read our reviews", latest posts heading, get-in-touch band, footer columns and legal line placeholders.
-
-- [ ] **Step 5: Write the five template pages' copy**: `listing.html` (listing detail), `community.html`, `sell.html` (seller landing with the 3-step valuation form), `team.html` (partner bio), `post.html` (blog post). Buttons as verb + object; nouns in every heading.
-
-- [ ] **Step 6: Lint the draft**
+- [ ] **Step 6: Playwright setup with a failing smoke test**
 
 ```bash
-cd design && node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/copy-lint.mjs" COPY.md --kind service
+npm i -D @playwright/test && npx playwright install chromium
 ```
 
-Expected: no FAIL. Fix every FAIL; keep a WARN only with a written reason under it in `COPY.md`.
+`playwright.config.ts`: `testDir: 'e2e'`, `webServer: { command: 'npm run dev', url: 'http://localhost:3000', reuseExistingServer: true, timeout: 120000 }`, projects `desktop` (1440x900) and `mobile` (390x844, isMobile true).
 
-- [ ] **Step 7: Commit**
-
-```bash
-git add design/COPY.md design/names.json && git commit -m "design: fact sheet, voice card and page copy"
+`e2e/smoke.spec.ts`:
+```ts
+import { test, expect } from '@playwright/test';
+test('home renders the Mirza title', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/Mirza Real Estate/);
+});
 ```
 
----
+Run: `npx playwright test e2e/smoke.spec.ts --project=desktop`. Expected: FAIL (title is the scaffold's).
 
-### Task 3: Deal and page plan
-
-**Files:**
-- Create: `design/PLAN.md` (kind, deal, section-by-section screen plan for all six pages), `design/.taste-skill/layout-history.json`, `design/.taste-skill/history.json`
-- Modify: `design/index.html` (the `:root` block written by `start.mjs brand`, `<html>` attributes, metas, head block)
-
-**Interfaces:**
-- Produces: dealt ids (hero, pairing, moments, nav, footer, close, rhythm, buttons, mark) written on `PLAN.md` line 2 and in the `<body>` comment; Tasks 4 and 6 build exactly those.
-
-- [ ] **Step 1: Deal the hero**
-
-```bash
-cd design && node "C:/Users/fahad/.claude/skills/design-taste-frontend/assets/layout/deal.mjs" --type service --has photo --history .taste-skill/layout-history.json
-```
-
-Expected: one hero id printed. Record it.
-
-- [ ] **Step 2: Deal the pairing, then write the brand tokens**
-
-```bash
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/start.mjs" deal --page service --trade "real estate" --history .taste-skill/history.json
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/start.mjs" brand --page service --bg "#FFFFFF" --ink "#1A1A1A" --accent "#EBAA01" --surface "#FAF8F3" --muted "#143A1C" --type <first pairing id> --radius soft
-```
-
-Expected: a `:root` block printed. Paste it unchanged into `design/index.html`. If the first pairing is not a Montserrat/Inter-class pairing, take it anyway (the skill's rule) and note on PLAN.md line 2 that the spec's Montserrat/Inter is a client preference to revisit; take the next pairing only if the first fails `hero-lines`.
-
-- [ ] **Step 3: Deal the moments and the structural parts**
-
-```bash
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/moments.mjs" pick --page service --count 2 --fits section,statement --photo --history .taste-skill/history.json
-node -e "for(const l of process.argv.slice(1)){const o=l.split('|');console.log(o[Math.floor(Math.random()*o.length)])}" "nav-mega|nav-split|nav-centre" "footer-visit|footer-dark|footer-columns" "close-type|close-photo" "surface-pairs|dark-band|space" "solid|tonal|block|arrow" "wordmark|initial|arc|ring|stack|dots"
-```
-
-Expected: two moment ids and six part ids. Record all on PLAN.md line 2. Mark: the client has a real logo (`old-site/images/logo-image.png`), so the dealt mark is ignored and the logo is used; say so on line 2.
-
-- [ ] **Step 4: Write `PLAN.md`**: line 1 `service`; line 2 the deal plus one sentence on why gold/green fits a real-estate team; then one line per section for `index.html` (id, one idea, its picture and kind, screens 1 or 2, which section holds each moment and why), then the same for the five templates (each template is 3 to 5 sections).
-
-- [ ] **Step 5: Pick the photographs**
-
-```bash
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/photos.mjs" search "long island colonial house exterior" --count 6
-```
-
-Run one search per needed frame (hero, 6 community tiles, 3 listing cards, seller-landing hero, community hero, team context, blog cover). Save results under `design/assets/photos/` as the script does. Use the client's own photos from `old-site/images/` for the two partners and the logo. List every stand-in frame in `design/STAND-INS.md` with source URL.
-
-- [ ] **Step 6: Commit**
-
-```bash
-git add design && git commit -m "design: deal, page plan, photographs"
-```
-
----
-
-### Task 4: Build `index.html` (home)
-
-**Files:**
-- Modify: `design/index.html`
-- Create: `design/share.jpg` (hero tile from `shoot.mjs`), `design/assets/icons/**` (from `icons.mjs scan`)
-
-**Interfaces:**
-- Consumes: `COPY.md` home section, `PLAN.md` deal, hero markup from `assets/layout/hero-<id>.html`, recipes in `sections-library.md`, moment markup from `assets/moments/_demo/in-page-service.html`.
-- Produces: the section ids and classes the Next.js port mirrors: `hero`, `intro`, `listings`, `ctas`, `communities`, `partners`, `reviews`, `posts`, `contact-band`, plus the dealt close and footer.
-
-- [ ] **Step 1: Set the shell**: `<html lang="en" data-type="service" data-radius="soft" data-buttons="<dealt>" data-motion>`, metas `page-type=service`, `site-kind=other`, head block (title "Mirza Real Estate | Long Island and Queens", description, og tags, theme-color `#143A1C`), nav class from the deal, skip link and `m-enter` line kept.
-
-- [ ] **Step 2: Paste the hero section only** from `hero-<id>.html` with `data-enter`, replace every word and picture from `COPY.md` and `PLAN.md`; the search input plus two actions ("Search homes", "Get your home value"); the hard fact line.
-
-- [ ] **Step 3: Build sections in `PLAN.md` order** as `main > section > .wrap` with h2 first and `--h` set: intro (1 screen), listings tabs with the empty state as the default visible state and three stand-in listing cards in the second tab marked `data-standin` (2 screens), three CTA tiles (1), communities six photo tiles with dark gradient and uppercase label (2), partners two cards with the client's own photos (1), reviews frame with "Read our reviews" and no invented quotes (1), latest posts three cards (1), contact band (1), dealt close and footer.
-
-- [ ] **Step 4: Mount the two dealt moments** exactly as `moments.md` says, each in its own section named in `PLAN.md`.
-
-- [ ] **Step 5: Add the phone action bar** (call, text, home value) per `sections.md` and the sticky header per `system.md`.
-
-- [ ] **Step 6: Verify the empty state renders by default**: open at 1440 with `shoot.mjs` and confirm the listings section shows the MLS search card and contact CTA, not the stand-in cards.
-
-```bash
-cd design && node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/shoot.mjs" --url index.html --w 1440 --out shots/1440.png --profile .taste-skill/chrome-shoot
-```
-
-Expected: PNG written; listings section shows the empty-state card.
-
-- [ ] **Step 7: Icons, credits, share tile**
-
-```bash
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/icons.mjs" scan index.html --out assets/icons --colour
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/photos.mjs" credits index.html
-```
-
-Paste the one credit line into the footer. Copy the hero tile from `shoot.mjs` as `share.jpg`.
+- [ ] **Step 7: Set the metadata in `layout.tsx`** (`title: { default: 'Mirza Real Estate | Long Island and Queens, NY', template: '%s | Mirza Real Estate' }`) and re-run. Expected: PASS.
 
 - [ ] **Step 8: Commit**
 
 ```bash
-git add design && git commit -m "design: home page"
+git add -A && git commit -m "feat: scaffold Next.js app with Mirza tokens, fonts and test runners"
 ```
 
 ---
 
-### Task 5: Check, fix and gate the home page
+### Task 2: Typed mock data layer
 
 **Files:**
-- Modify: `design/index.html`
-- Create: `design/shots/**`, `design/.taste-skill/waivers.json` (only if a FAIL is judged false)
-
-- [ ] **Step 1: Copy lint**
-
-```bash
-cd design && node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/copy-lint.mjs" index.html --kind service
-```
-
-Expected: no FAIL.
-
-- [ ] **Step 2: Consistency, layout, perf** (one at a time, foreground, 10-minute timeout each)
-
-```bash
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/consistency.mjs" index.html --widths 1440,1024,820,768,390 --rhythm-widths 1440,820,768,390 --profile .taste-skill/chrome-check --page service --category "home buying and selling representation on Long Island and in Queens" --primary "Get your home value"
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/assets/layout/check.mjs" --url index.html --profile .taste-skill/chrome-check --sizes 1440x900,1024x768,820x1180,768x1024,390x844 --shots shots/layout
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/perf.mjs" index.html --profile .taste-skill/chrome-check
-```
-
-Expected: no FAIL and no `check.mjs` finding. Fix each; in fix rounds use `consistency.mjs --quick --widths 1440,390`.
-
-- [ ] **Step 3: Shoot every width and read the screenshots** against the skill checklist (1440, 1024, 820x1180, 768x1024, 390).
-
-- [ ] **Step 4: Gate**
-
-```bash
-node "C:/Users/fahad/.claude/skills/design-taste-frontend/scripts/gate.mjs" index.html
-```
-
-Expected: last line `GATE: PASS` or `GATE: OPEN`. Three rounds at most.
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add design && git commit -m "design: home page passes checker, layout, perf and gate"
-```
-
----
-
-### Task 6: The five page templates
-
-**Files:**
-- Create: `design/listing.html`, `design/community.html`, `design/sell.html`, `design/team.html`, `design/post.html`
+- Create: `src/data/types.ts`, `src/data/site.ts`, `src/data/listings.ts`, `src/data/communities.ts`, `src/data/team.ts`, `src/data/testimonials.ts`, `src/data/posts.ts`, `src/data/vendors.ts`, `src/data/resources.ts`, `src/data/pages.ts`, `src/data/index.ts`, `src/data/__tests__/data.test.ts`, `public/images/stand-ins/*.jpg`, `public/images/team/mamun.jpg`, `public/images/team/nazneen.jpg`, `public/images/logo.png`, `public/images/logo-white.png`, `docs/stand-ins.md`
 
 **Interfaces:**
-- Consumes: the home page's shell, nav, footer, close and tokens (copied verbatim), `COPY.md` per page, `PLAN.md` per page.
-- Produces: section ids the port mirrors: listing (`gallery`, `facts`, `description`, `map`, `agent`, `inquiry`, `similar`), community (`hero`, `intro`, `highlights`, `map`, `listings`, `inquiry`), sell (`hero`, `why`, `process`, `valuation` 3-step form, `guide`), team (`hero`, `bio`, `listings`, `contact`), post (`hero`, `body`, `cta`, `suggested`).
+- Produces (`types.ts`): `Listing { id, slug, title, status: 'coming-soon'|'active'|'under-contract'|'sold', price, address: { street, city, state, zip }, lat?, lng?, type, beds, baths, sqft, lotSize?, yearBuilt?, description, features: string[], gallery: Image[], mlsNumber?, externalUrl?, communitySlug?, agentSlugs: string[], featured, isStandIn, listedAt, openHouse?: string }`, `Image { src, alt, width, height }`, `Community { slug, name, tagline, hero: Image, intro: string[], highlights: string[], lat, lng, featured }`, `TeamMember { slug, name, title, license?, phone, email, photo: Image, shortBio, bio: string[], languages?: string[], reviewUrl?, order }`, `Testimonial { id, clientName, quote, rating, source, sourceUrl?, serviceType, agentSlug?, date, featured, approved }`, `Post { slug, title, category: 'buyer'|'seller'|'homeowner'|'market', cover: Image, excerpt, body: string[], authorSlug, publishedAt, tags }`, `Vendor { id, name, category, phone?, email?, website?, notes? }`, `Resource { id, title, description, category: 'seller'|'buyer'|'compliance'|'tools', file?: string, url?: string }`, `SiteSettings { brandName, legalName, brokerage, licenseLine, address, phone, sms, email, hours, social, idxSearchUrl, instantValuationUrl, mortgageUrl, dpaUrl, heroesUrl, fairHousingUrl, mlsDisclaimer, serviceAreas: string[] }`.
+- Produces (`index.ts`): `getSite()`, `getListings({ featured?, status?, communitySlug?, includeStandIns? })`, `getListing(slug)`, `getCommunities()`, `getCommunity(slug)`, `getTeam()`, `getTeamMember(slug)`, `getTestimonials({ approved: true, agentSlug? })`, `getPosts({ category? })`, `getPost(slug)`, `getVendors()` grouped by category, `getResources()`, `getPage(slug)`. All synchronous now; Plan 2 makes them async with the same signatures (callers `await` from the start).
 
-- [ ] **Step 1: Build `listing.html`** from the home shell: gallery with one big stand-in photo and four small, facts row (price, beds, baths, sqft, type, status), description, map block as the static address fallback (spec 7.9: address text plus "Open in Google Maps" link, no live map in the prototype), agent card (client photo), inquiry form as the starter's `booking-form` with fields name, email, phone, message, similar listings three cards, MLS disclaimer line in the footer.
+- [ ] **Step 1: Write the failing data tests** (`src/data/__tests__/data.test.ts`): `getListings({ includeStandIns: false })` returns `[]`; `getListings()` returns 6 with every item `isStandIn === true`; `getCommunities()` returns the 6 spec communities by slug (`manhasset`, `great-neck`, `garden-city`, `jamaica-estates`, `bayside`, `floral-park`); `getTeam()` returns Mamun and Nazneen in order; `getTestimonials({ approved: true })` has length 0 by default; `getPosts()` returns 3 posts sorted newest first; `getSite().phone` equals `+1 516 373 8609`; `getVendors()` returns the 23 categories in alphabetical order; `getResources()` returns 8 compliance files plus 4 tools.
 
-- [ ] **Step 2: Build `community.html`**: photo hero, intro, highlights list, map fallback block, listings section showing the empty state by default, inquiry form.
+- [ ] **Step 2: Run to verify fail**: `npx vitest run src/data`. Expected: FAIL (module missing).
 
-- [ ] **Step 3: Build `sell.html`**: hero with "Get your home value" as the one action, why-list-with-us three pillars from the seller guide, process steps (five value factors), the valuation form as a 3-step `booking-form` (step 1 address and property basics, step 2 condition and timeline, step 3 contact) with visible step labels and one submit, seller-guide link.
+- [ ] **Step 3: Implement types and data** per the Interfaces block. Content from the research doc and `old-site/` (blog teasers expanded to 4 to 6 paragraphs each, seller guide text into `pages.ts` as blocks `{ type: 'richText' | 'steps' | 'features' | 'faq' | 'cta', ... }`). Copy the logo and team photos from `old-site/images/`. Download 12 free-license stand-in photos (Unsplash or Pexels) into `public/images/stand-ins/` with a `docs/stand-ins.md` table (file, source URL, licence, used on).
 
-- [ ] **Step 4: Build `team.html` and `post.html`**: team bio with the client's photo, title line, license placeholder `[LICENSE]`, call/email/home-value actions, bio paragraphs from the seller guide's "I will help you by" promise, listings empty state, contact form; post with cover, meta line, body with the three old blog teasers expanded only as headings and lead lines from `COPY.md`, end-of-post CTA, three suggested posts.
+- [ ] **Step 4: Run to verify pass**: `npx vitest run src/data`. Expected: PASS.
 
-- [ ] **Step 5: Lint, check, shoot and gate each page** with the Task 5 commands, `index.html` replaced by each file; run `gate.mjs <file>` for each.
-
-Expected per page: no FAIL, no finding, `GATE: PASS` or `GATE: OPEN`.
-
-- [ ] **Step 6: Commit**
-
-```bash
-git add design && git commit -m "design: listing, community, sell, team and post templates"
-```
+- [ ] **Step 5: Commit**: `git add -A && git commit -m "feat: typed mock data layer with Mirza content and stand-in images"`.
 
 ---
 
-### Task 7: Design handoff for the Next.js port
+### Task 3: Layout shell: header, footer, primitives
 
 **Files:**
-- Create: `design/HANDOFF.md`, `docs/stand-ins.md` (moved copy of `design/STAND-INS.md` for the client checklist in spec 7.8)
+- Create: `src/components/layout/Header.tsx`, `src/components/layout/MobileMenu.tsx` (client), `src/components/layout/NavDropdown.tsx` (client), `src/components/layout/Footer.tsx`, `src/components/layout/PhoneBar.tsx`, `src/components/ui/Container.tsx`, `src/components/ui/Button.tsx`, `src/components/ui/SectionHeading.tsx`, `src/components/ui/HeroBand.tsx`, `src/data/navigation.ts`, `e2e/shell.spec.ts`
+- Modify: `src/app/layout.tsx`
 
-- [ ] **Step 1: Write `HANDOFF.md`**: the final `:root` token block; the dealt ids; the fonts and their weights; per page the section ids, their `--h` screens, which component each maps to in Plan 3 (`Hero`, `SearchBar`, `ListingCard`, `ListingEmptyState`, `CtaTile`, `CommunityTile`, `PartnerCard`, `ReviewFrame`, `PostCard`, `ContactBand`, `PhoneBar`, `MapFallback`, `LeadForm`, `ValuationSteps`), the motion attributes to carry (`data-enter`, hover layer, the two moments), the kit files to copy to `public/assets`, and the gate commands to run against the Next.js export.
+**Interfaces:**
+- Produces: `Button({ variant: 'primary'|'outline'|'ghost', size: 'md'|'lg', href?, ...})`; `SectionHeading({ children, tone: 'ink'|'primary', align: 'center'|'left' })` (Bebas 42px uppercase); `HeroBand({ image, title, subtitle?, children? })` (420px photo band with overlay, used by every inner page); `Container({ width: 'wide'|'narrow' })` (1280 / 960); `navigation.ts` exporting `mainNav` (Buy, Sell[dropdown], Communities[dropdown], About[dropdown], Resources, Blog, Contact) and `footerNav`.
 
-- [ ] **Step 2: Report** per the skill's section 7 (gate line, waivers, deal, voice card, checker and perf results, assumed facts, stand-ins, client slots) at the end of `HANDOFF.md`.
+- [ ] **Step 1: Write failing e2e** (`e2e/shell.spec.ts`): desktop: header shows 7 nav items and a "Home Value" button; hovering "Sell" reveals "Home Valuation"; footer contains "Popular pages", the office address text "Northern Blvd", "Fair Housing Notice" link; Tab from page load focuses "Skip to content". Mobile: hamburger button visible, nav items hidden, clicking it shows the menu, Escape closes it, `scrollWidth <= 390`.
 
-- [ ] **Step 3: Commit**
+- [ ] **Step 2: Run to verify fail**: `npx playwright test e2e/shell.spec.ts`. Expected: FAIL.
 
-```bash
-git add design/HANDOFF.md docs/stand-ins.md && git commit -m "design: handoff for the Next.js port"
-```
+- [ ] **Step 3: Implement** per `docs/research/model-site-design.md` (Header, Footer, Mobile). Header is `absolute` over the hero with a translucent dark bar on inner pages (prop `variant: 'transparent'|'solid'`). Dropdowns: `NavDropdown` with `aria-expanded`, open on hover and Enter, close on Escape and outside click. `MobileMenu`: full-screen panel, focus trap, body scroll lock. `PhoneBar`: fixed bottom bar on `< md` with Call, Text, Home Value. Footer: three columns, rule, legal row, Fair Housing link, MLS disclaimer from `getSite()`.
+
+- [ ] **Step 4: Run to verify pass**: `npx playwright test e2e/shell.spec.ts`. Expected: PASS.
+
+- [ ] **Step 5: Commit**: `git commit -am "feat: header, footer, mobile menu and UI primitives"`.
+
+---
+
+### Task 4: Home page
+
+**Files:**
+- Create: `src/app/page.tsx`, `src/components/home/Hero.tsx`, `src/components/home/HeroSearch.tsx` (client), `src/components/home/Intro.tsx`, `src/components/home/PartnerTiles.tsx`, `src/components/listings/ListingCard.tsx`, `src/components/listings/ListingGrid.tsx`, `src/components/listings/ListingTabs.tsx` (client), `src/components/listings/ListingEmptyState.tsx`, `src/components/home/CtaTiles.tsx`, `src/components/communities/CommunityTile.tsx`, `src/components/home/TeamCarousel.tsx` (client), `src/components/testimonials/ReviewCard.tsx`, `src/components/testimonials/ReviewCarousel.tsx` (client), `src/components/home/LatestPosts.tsx`, `src/components/home/ContactBand.tsx`, `src/components/ui/Carousel.tsx` (client, keyboard-accessible, buttons prev/next, no autoplay), `e2e/home.spec.ts`
+
+**Interfaces:**
+- Consumes: data getters (Task 2), primitives (Task 3).
+- Produces: `ListingCard({ listing })`, `ListingGrid({ listings, emptyState })`, `ListingEmptyState({ idxUrl })`, `CommunityTile({ community })`, `ReviewCard({ testimonial })`, `Carousel({ items, perView: { base, md, lg }, ariaLabel })`.
+
+- [ ] **Step 1: Write failing e2e** (`e2e/home.spec.ts`): h1 "Mirza Real Estate"; hero search input with placeholder "Search by city, neighborhood or zip code"; submitting "Manhasset" navigates to `/listings?q=Manhasset`; sections present by heading: "Home listings", "Explore our communities", "Meet the partners", "What our clients say", "From the blog", "Get in touch with us"; tabs "Featured listings" and "All listings" switch content; with `NEXT_PUBLIC_SHOW_STANDINS=false` the listings section shows "Search every MLS listing"; the three CTA tiles link to `/listings`, `/sell/home-valuation`, `/sell/why-list-with-us`; mobile: search bar is below the hero and `scrollWidth <= 390`.
+
+- [ ] **Step 2: Run to verify fail**. Expected: FAIL.
+
+- [ ] **Step 3: Implement** the sections in the model's order (design reference, Home 1 to 10). Partner tiles use Mirza's partner tools instead of builders: "Find your home's value", "Down payment assistance", "Mortgage pre-approval" (links from `getSite()`), same tile recipe. Team section shows the two partners as cards (no carousel needed for two; keep the `Carousel` for reviews and posts). Reviews section renders approved testimonials only; with none it renders the heading, one line, and a "Read our reviews" button.
+
+- [ ] **Step 4: Run to verify pass**. Expected: PASS on desktop and mobile projects.
+
+- [ ] **Step 5: Commit**: `git commit -am "feat: home page"`.
+
+---
+
+### Task 5: Buy, listings index, listing detail
+
+**Files:**
+- Create: `src/app/buy/page.tsx`, `src/app/listings/page.tsx`, `src/app/listings/[slug]/page.tsx`, `src/components/listings/ListingFilters.tsx` (client, URL-state), `src/components/listings/Gallery.tsx` (client), `src/components/listings/FactsRow.tsx`, `src/components/listings/MortgageCalculator.tsx` (client), `src/components/maps/MapFallback.tsx`, `src/components/forms/LeadForm.tsx` (client), `src/app/actions/leads.ts` (server action), `src/lib/leads.ts`, `src/lib/__tests__/leads.test.ts`, `src/lib/__tests__/mortgage.test.ts`, `src/lib/mortgage.ts`, `e2e/listings.spec.ts`
+
+**Interfaces:**
+- Produces: `submitLead(prev, formData): Promise<{ ok: true } | { ok: false, errors: Record<string,string> }>`; `validateLead(input): { ok, errors }` in `src/lib/leads.ts` (type, name, email, phone optional, message optional, honeypot `company` must be empty); `monthlyPayment({ price, downPercent, ratePercent, years, taxesYearly?, hoaMonthly? }): number` in `src/lib/mortgage.ts`; `MapFallback({ address })` renders the address and an "Open in Google Maps" link (spec 7.9 fallback).
+
+- [ ] **Step 1: Write failing unit tests**: `validateLead` rejects missing name and bad email with field errors; rejects non-empty honeypot silently as `{ ok: true }` (bot gets a fake success); `monthlyPayment({ price: 500000, downPercent: 20, ratePercent: 6, years: 30 })` is within 1 of 2398.20.
+
+- [ ] **Step 2: Run to verify fail**: `npx vitest run src/lib`. Expected: FAIL.
+
+- [ ] **Step 3: Implement `leads.ts` and `mortgage.ts`**; `actions/leads.ts` calls `validateLead`, then `console.info('[lead]', payload)` (Plan 3 replaces with Payload create + email).
+
+- [ ] **Step 4: Run to verify pass**. Expected: PASS.
+
+- [ ] **Step 5: Write failing e2e** (`e2e/listings.spec.ts`): `/buy` has h1 "Buy a home on Long Island or in Queens", a "Search every MLS listing" link to the IDX URL, a buyer consultation form; `/listings` shows 6 cards, filter `?beds=4` reduces the count, `?q=Manhasset` filters by city; `/listings/<first slug>` shows the price, beds/baths/sqft, gallery, "Open in Google Maps" link, the mortgage calculator computes a value, and submitting the inquiry form with a valid email shows "Your inquiry is in"; mobile `scrollWidth <= 390`.
+
+- [ ] **Step 6: Run to verify fail**, then **Step 7: Implement** the pages per design reference (listing cards as on the home page; detail: gallery, facts row, description, features, map fallback, calculator, agent card, inquiry form, similar listings, MLS disclaimer).
+
+- [ ] **Step 8: Run to verify pass**. **Step 9: Commit**: `git commit -am "feat: buy page, listings index and listing detail"`.
+
+---
+
+### Task 6: Empty-state verification
+
+**Files:**
+- Create: `e2e/empty-state.spec.ts`
+- Modify: `playwright.config.ts` (project `empty` that sets `NEXT_PUBLIC_SHOW_STANDINS=false` via a second `webServer` on port 3001)
+
+- [ ] **Step 1: Write failing e2e**: with the `empty` project, `/`, `/buy`, `/listings`, `/communities/manhasset` each show "No listings on the site right now" and the "Search every MLS listing" link, and no `ListingCard` article.
+
+- [ ] **Step 2: Run to verify fail** (missing project or copy), **Step 3: implement** the project and any missing empty-state wiring, **Step 4: run to verify pass**, **Step 5: commit** `"test: empty listings state across surfaces"`.
+
+---
+
+### Task 7: Sell, home valuation funnel, why list, seller guide
+
+**Files:**
+- Create: `src/app/sell/page.tsx`, `src/app/sell/home-valuation/page.tsx`, `src/app/sell/why-list-with-us/page.tsx`, `src/app/sell/seller-guide/page.tsx`, `src/components/forms/ValuationSteps.tsx` (client), `src/components/blocks/*` (RichText, Stats, Steps, Features, Faq, Cta, ImageText, DownloadList), `src/components/blocks/RenderBlocks.tsx`, `src/lib/valuation.ts`, `src/lib/__tests__/valuation.test.ts`, `e2e/sell.spec.ts`
+
+**Interfaces:**
+- Produces: `validateValuationStep(step: 1|2|3, data): { ok, errors }` (step 1: address, type, beds, baths; step 2: condition, timeline; step 3: name, email, phone); `RenderBlocks({ blocks })` for `pages.ts` content.
+
+- [ ] **Step 1: Write failing unit tests** for `validateValuationStep` (each step's required fields, email format).
+- [ ] **Step 2: Run to verify fail**. **Step 3: Implement**. **Step 4: Run to verify pass**.
+- [ ] **Step 5: Write failing e2e** (`e2e/sell.spec.ts`): `/sell` h1 "Sell your home with the Mirza team"; `/sell/home-valuation` step 1 shows address, type, beds, baths; "Next" with empty address shows an error; filling steps 1 to 3 and submitting shows "We'll send your report within 24 hours" and an "instant online estimate" link; reloading on step 2 keeps the address; `/sell/why-list-with-us` renders "A complete marketing solution"; `/sell/seller-guide` renders "Five factors affecting the value of your property".
+- [ ] **Step 6: Run to verify fail**, **Step 7: Implement** (why-list page follows the model's alternating split recipe with the green band; seller guide from `pages.ts` blocks; valuation page uses `HeroBand` + a white form card), **Step 8: Run to verify pass**, **Step 9: Commit** `"feat: sell pages and home valuation funnel"`.
+
+---
+
+### Task 8: Communities
+
+**Files:**
+- Create: `src/app/communities/page.tsx`, `src/app/communities/[slug]/page.tsx`, `src/components/communities/CommunityHighlights.tsx`, `e2e/communities.spec.ts`
+
+- [ ] **Step 1: Write failing e2e**: `/communities` shows 6 tiles with names; `/communities/manhasset` shows the hero with "Manhasset", intro text, highlights list, "Open in Google Maps", a listings section (cards or empty state), and an inquiry form; `/communities/nope` is 404.
+- [ ] **Step 2: Run to verify fail**, **Step 3: Implement** per design reference (Communities index and Community), **Step 4: Run to verify pass**, **Step 5: Commit** `"feat: communities index and detail"`.
+
+---
+
+### Task 9: About, team, bios, testimonials, consulting
+
+**Files:**
+- Create: `src/app/about/page.tsx`, `src/app/about/team/page.tsx`, `src/app/about/team/[slug]/page.tsx`, `src/app/about/testimonials/page.tsx`, `src/app/consulting/page.tsx`, `src/components/team/AgentHeroCard.tsx`, `src/components/team/TeamGrid.tsx`, `src/components/testimonials/ReviewFilters.tsx` (client, URL-state), `e2e/about.spec.ts`
+
+- [ ] **Step 1: Write failing e2e**: `/about` h1 "About the Mirza team"; `/about/team` shows two cards with phone and email; `/about/team/nazneen-mirza` shows the dark hero card with four buttons (Write me a review, Call me, Email me, Home valuation), bio paragraphs, a listings section and a contact form; `/about/testimonials` shows "Ratings and reviews" and, with zero approved reviews, the line "Reviews are on the way" plus "Write a review" links; `/consulting` lists the four consulting services and a consultation form.
+- [ ] **Step 2: Run to verify fail**, **Step 3: Implement**, **Step 4: Run to verify pass**, **Step 5: Commit** `"feat: about, team, testimonials and consulting pages"`.
+
+---
+
+### Task 10: Blog
+
+**Files:**
+- Create: `src/app/blog/page.tsx`, `src/app/blog/[slug]/page.tsx`, `src/app/blog/category/[category]/page.tsx`, `src/components/blog/PostCard.tsx`, `src/components/blog/PostBody.tsx`, `src/components/blog/PostNav.tsx`, `src/components/blog/SuggestedPosts.tsx`, `e2e/blog.spec.ts`
+
+- [ ] **Step 1: Write failing e2e**: `/blog` shows "Most recent blogs", a 3-card carousel, the "Home buyer topics" and "Home seller topics" buttons, a grid of 3 cards; `/blog/category/buyer` shows only buyer posts; `/blog/<slug>` shows the title in the hero box, the date, body paragraphs in Open Sans (computed `font-family` contains "Open Sans"), newer/older navigation, "Back to blog home", suggested posts, and an end-of-post CTA linking to `/contact`; `/blog/nope` is 404.
+- [ ] **Step 2: Run to verify fail**, **Step 3: Implement**, **Step 4: Run to verify pass**, **Step 5: Commit** `"feat: blog index, categories and posts"`.
+
+---
+
+### Task 11: Resources, vendors, contact, compliance, 404, sitemap
+
+**Files:**
+- Create: `src/app/resources/page.tsx`, `src/app/vendors/page.tsx`, `src/app/contact/page.tsx`, `src/app/privacy/page.tsx`, `src/app/fair-housing/page.tsx`, `src/app/standard-operating-procedures/page.tsx`, `src/app/accessibility/page.tsx`, `src/app/not-found.tsx`, `src/app/sitemap.ts`, `src/app/robots.ts`, `src/components/forms/ContactForm.tsx`, `src/lib/seo.ts`, `src/lib/__tests__/seo.test.ts`, `e2e/misc.spec.ts`, `public/resources/*.pdf` (the 8 forms from the zip)
+- Modify: `next.config.ts` (redirects: `/properties.html` to `/buy`, `/consulting.html` to `/consulting`, `/single-post.html` to `/blog`)
+
+**Interfaces:**
+- Produces: `jsonLd.realEstateAgent(site)`, `jsonLd.listing(listing)`, `jsonLd.post(post)`, `jsonLd.breadcrumbs(items)` in `src/lib/seo.ts`.
+
+- [ ] **Step 1: Write failing unit tests** for `seo.ts` (`@type` values and required fields) and failing e2e (`e2e/misc.spec.ts`): `/resources` lists 8 downloadable PDFs under Seller / Buyer / Compliance and 4 external tools; `/vendors` shows 23 category rows; `/contact` shows the address, phone, email, a form whose invalid submit shows an error under the email field and whose valid submit shows "Your message is in"; `/fair-housing` and `/standard-operating-procedures` render with a "to be confirmed by the brokerage" notice only in a `data-review="pending"` attribute (not visible text); `/listings/nope` returns 404 with the site's not-found page; `/properties.html` redirects to `/buy`; `/sitemap.xml` lists every static route and the mock slugs; the home page has a `script[type="application/ld+json"]` with `RealEstateAgent`.
+- [ ] **Step 2: Run to verify fail**, **Step 3: Implement**, **Step 4: Run to verify pass**, **Step 5: Commit** `"feat: resources, vendors, contact, compliance pages, SEO"`.
+
+---
+
+### Task 12: Visual QA and handoff
+
+**Files:**
+- Create: `e2e/screenshots.spec.ts`, `docs/design/screenshots/*.png` (git-tracked, 1440 and 390 of every route), `docs/design/HANDOFF.md`
+
+- [ ] **Step 1: Write the screenshot spec**: iterates every route, full-page screenshot at 1440 and 390 into `docs/design/screenshots/`, and asserts `scrollWidth <= viewport width` on each.
+- [ ] **Step 2: Run it**: `npx playwright test e2e/screenshots.spec.ts`. Expected: PASS and 2 files per route.
+- [ ] **Step 3: Read every screenshot** against `docs/research/model-site-design.md` and fix mismatches (section order, type sizes, spacing, colours). Re-run until clean.
+- [ ] **Step 4: Run the full suites**: `npm test` and `npm run e2e`. Expected: all PASS. `npm run build` succeeds with no type errors.
+- [ ] **Step 5: Write `docs/design/HANDOFF.md`**: route list, component inventory, data getters Plan 2 must back with Payload, forms and the server action to replace, stand-ins list pointer, open client questions.
+- [ ] **Step 6: Commit** `"docs: design screenshots and handoff"`.
