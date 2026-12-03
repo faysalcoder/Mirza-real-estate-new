@@ -44,8 +44,9 @@ Scripts:
 | `npm run dev` | Dev server (Turbopack) |
 | `npm run build` then `npm start` | Production build and server |
 | `npm test` | Vitest unit tests |
-| `npm run e2e` | Playwright route tests and screenshots (starts the dev server itself, or reuses one on port 3000). Desktop 1440 and mobile 390 projects. The empty-state spec is excluded here; it runs under `npm run e2e:empty` |
+| `npm run e2e` | Playwright route tests (starts the dev server itself, or reuses one on port 3000). Desktop 1440 and mobile 390 projects. The empty-state and screenshot specs are excluded here; they run under `npm run e2e:empty` and `npm run e2e:shots` |
 | `npm run e2e:empty` | Builds with `NEXT_PUBLIC_SHOW_STANDINS=false` and checks every listings surface shows its empty state (port 3001) |
+| `npm run e2e:shots` | Re-shoots every route at 1440 and 390 into `docs/design/screenshots/` (tracked) and checks for horizontal overflow |
 | `npm run typecheck` | `tsc --noEmit` (run after the dev server has compiled new routes, or after a build, so the generated route types exist) |
 | `npm run lint` | ESLint |
 

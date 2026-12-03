@@ -2,7 +2,7 @@
 
 State on 2026-12-03, branch `design/frontend`. The public site is fully built in Next.js 16 on typed mock data, replicating shannonmccarthyteam.com's structure with Mirza's content and a green (`#143A1C`) and gold (`#EBAA01`) palette. This note is for whoever builds the CMS (Plan 2), the leads workflow (Plan 3) and the launch (Plan 4).
 
-Screenshots of every route at 1440 and 390 px are in `docs/design/screenshots/` (`<route>-<width>.png`, `/` is `home`, `/` in paths becomes `--`). Regenerate them with `npx playwright test e2e/screenshots.spec.ts` (that also checks no route overflows horizontally).
+Screenshots of every route at 1440 and 390 px are in `docs/design/screenshots/` (`<route>-<width>.png`, `/` is `home`, `/` in paths becomes `--`). Regenerate them with `npm run e2e:shots` (that also checks no route overflows horizontally); plain `npm run e2e` leaves them alone.
 
 ## 1. Routes
 

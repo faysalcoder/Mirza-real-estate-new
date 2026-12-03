@@ -3,7 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   // The empty-state spec needs the stand-ins-hidden build; it runs under playwright.empty.config.ts (npm run e2e:empty).
-  testIgnore: /empty-state\.spec\.ts/,
+  // The screenshot spec rewrites the tracked PNGs in docs/design/screenshots; it runs only via npm run e2e:shots.
+  testIgnore: process.env.SHOTS ? [/empty-state\.spec\.ts/] : [/empty-state\.spec\.ts/, /screenshots\.spec\.ts/],
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

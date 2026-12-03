@@ -10,7 +10,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "typecheck": "tsc --noEmit",
-    "e2e:empty": "playwright test -c playwright.empty.config.ts"
+    "e2e:empty": "playwright test -c playwright.empty.config.ts",
+    "e2e:shots": "cross-env SHOTS=1 playwright test e2e/screenshots.spec.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
