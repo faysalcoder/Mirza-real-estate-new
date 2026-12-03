@@ -13,7 +13,7 @@ This repo is the rebuild of mirzarealestate.com, modelled on shannonmccarthyteam
 | `src/app/actions/leads.ts` | The server action every form posts to. Today it validates and logs; Plan 3 writes to Payload and emails |
 | `public/images/stand-ins/` | Free-licence stand-in photos (Wikimedia Commons) with `credits.json`; list in `docs/stand-ins.md` |
 | `public/resources/` | The 8 New York forms (PDF) served on `/resources` |
-| `e2e/` | Playwright route tests, one spec per area; `screenshots.spec.ts` is still to be written (Task 12) |
+| `e2e/` | Playwright route tests, one spec per area; `design.spec.ts` pins the measured model-site recipes; `screenshots.spec.ts` shoots every route at 1440 and 390 into `docs/design/screenshots/` |
 | `src/**/__tests__/` | Vitest unit tests (data layer, leads, mortgage, valuation, SEO, tokens) |
 | `docs/superpowers/specs/2026-12-03-mirza-site-design.md` | The approved design spec (the authority) |
 | `docs/superpowers/plans/2026-12-03-frontend-design.md` | Plan 1 (this front end), tasks 1 to 12 |
@@ -44,7 +44,7 @@ Scripts:
 | `npm run dev` | Dev server (Turbopack) |
 | `npm run build` then `npm start` | Production build and server |
 | `npm test` | Vitest unit tests |
-| `npm run e2e` | Playwright route tests (starts the dev server itself, or reuses one on port 3000). Desktop 1440 and mobile 390 projects |
+| `npm run e2e` | Playwright route tests and screenshots (starts the dev server itself, or reuses one on port 3000). Desktop 1440 and mobile 390 projects. The empty-state spec is excluded here; it runs under `npm run e2e:empty` |
 | `npm run e2e:empty` | Builds with `NEXT_PUBLIC_SHOW_STANDINS=false` and checks every listings surface shows its empty state (port 3001) |
 | `npm run typecheck` | `tsc --noEmit` (run after the dev server has compiled new routes, or after a build, so the generated route types exist) |
 | `npm run lint` | ESLint |
