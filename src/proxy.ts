@@ -1,0 +1,28 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { slugExists, type SlugKind } from "@/data";
+
+// Review Focus 5: unknown slugs must answer 404. With Cache Components the page shell streams with a 200 before
+// notFound() runs in the page, so the check happens here, before rendering (Next docs: loading.md, "Status codes").
+const routes: [RegExp, SlugKind][] = [
+  [/^\/listings\/([^/]+)\/?$/, "listing"],
+  [/^\/communities\/([^/]+)\/?$/, "community"],
+  [/^\/blog\/category\/([^/]+)\/?$/, "category"],
+  [/^\/blog\/([^/]+)\/?$/, "post"],
+  [/^\/about\/team\/([^/]+)\/?$/, "team"],
+];
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  for (const [pattern, kind] of routes) {
+    const match = pathname.match(pattern);
+    if (!match) continue;
+    if (await slugExists(kind, decodeURIComponent(match[1]))) return NextResponse.next();
+    // A path no route matches renders the site's not-found page with a 404 status, under the original URL.
+    return NextResponse.rewrite(new URL("/__not-found", request.url));
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/listings/:slug", "/communities/:slug", "/blog/:slug", "/blog/category/:slug", "/about/team/:slug"],
+};

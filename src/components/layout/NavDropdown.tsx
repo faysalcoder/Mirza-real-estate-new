@@ -5,15 +5,26 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { NavItem } from "@/data/navigation";
 
+// Disclosure pattern: the label stays a real link (Enter follows it), the chevron is a button that opens the menu
+// on Enter/Space/ArrowDown and moves focus into it; Escape closes and returns focus to the button. Hover still opens.
 export function NavDropdown({ item }: { item: NavItem }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const focusFirstOnOpen = useRef(false);
   const menuId = useId();
 
   useEffect(() => {
     if (!open) return;
+    if (focusFirstOnOpen.current) {
+      focusFirstOnOpen.current = false;
+      ref.current?.querySelector<HTMLAnchorElement>("[data-menu] a")?.focus();
+    }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      const focusInside = ref.current?.contains(document.activeElement);
+      setOpen(false);
+      if (focusInside) toggleRef.current?.focus();
     };
     const onClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
@@ -26,6 +37,11 @@ export function NavDropdown({ item }: { item: NavItem }) {
     };
   }, [open]);
 
+  const openWithKeyboard = () => {
+    focusFirstOnOpen.current = true;
+    setOpen(true);
+  };
+
   return (
     <div
       ref={ref}
@@ -36,23 +52,26 @@ export function NavDropdown({ item }: { item: NavItem }) {
         if (!ref.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <Link
-        href={item.href}
-        className="nav-link inline-flex items-center gap-1"
+      <Link href={item.href} className="nav-link">
+        {item.label}
+      </Link>
+      <button
+        ref={toggleRef}
+        type="button"
+        className="ml-1 inline-flex h-5 w-4 items-center justify-center text-white hover:text-accent focus-visible:outline-accent"
+        aria-label={`${item.label} pages`}
         aria-expanded={open}
         aria-controls={menuId}
+        onClick={() => (open ? setOpen(false) : openWithKeyboard())}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+          if (e.key === "ArrowDown") {
             e.preventDefault();
-            setOpen(true);
-            const first = ref.current?.querySelector<HTMLAnchorElement>("[data-menu] a");
-            first?.focus();
+            openWithKeyboard();
           }
         }}
       >
-        {item.label}
         <ChevronDown className="h-3 w-3" aria-hidden="true" />
-      </Link>
+      </button>
       <div
         id={menuId}
         data-menu

@@ -2,6 +2,7 @@
 
 import { useActionState, useId } from "react";
 import { submitLead, type LeadState } from "@/app/actions/leads";
+import { TurnstileSlot } from "./TurnstileSlot";
 import type { LeadType } from "@/lib/leads";
 
 type Field = {
@@ -120,6 +121,7 @@ export function LeadForm({
         By sending this form you agree to be contacted by the Mirza team by phone, text or email about your request.
         Message and data rates may apply.
       </p>
+      <TurnstileSlot />
       <div className="mt-5">
         <button
           type="submit"

@@ -85,16 +85,16 @@ export async function Footer() {
         <div className="mt-16 border-t border-white/40 pt-10 text-center">
           <p className="display flex flex-col gap-3 text-[14px] tracking-[0.08em] sm:block">
             <Link href="/privacy" className="hover:text-accent">Privacy policy and terms &amp; conditions</Link>
-            <span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>|<span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>
+            <span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>
             <Link href="/accessibility" className="hover:text-accent">Accessibility</Link>
-            <span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>|<span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>
+            <span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>
             <Link href="/credits" className="hover:text-accent">Photo credits</Link>
           </p>
           <p className="display mt-5 flex flex-col items-center gap-3 text-[16px] tracking-[0.08em] sm:block">
             <a href={site.fairHousingUrl} className="underline underline-offset-4 hover:text-accent" target="_blank" rel="noopener noreferrer">
               Fair Housing Notice
             </a>
-            <span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>|<span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>
+            <span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>
             <Link href="/standard-operating-procedures" className="underline underline-offset-4 hover:text-accent">
               Standardized Operating Procedures
             </Link>

@@ -66,6 +66,11 @@ export const jsonLd = {
   },
 };
 
+// JSON.stringify leaves "<" as is, so an editor-supplied "</script>" would close the tag; < keeps it inside the JSON.
+export function serializeJsonLd(data: object): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export function JsonLd({ data }: { data: object }) {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />;
 }

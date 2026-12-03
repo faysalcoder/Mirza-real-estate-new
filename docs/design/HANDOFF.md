@@ -36,7 +36,7 @@ Old URLs redirect in `next.config.ts`: `/properties.html` → `/buy`, `/consulti
 - `listings/`: `ListingCard`, `ListingGrid` (centres a short last row; empty state when zero), `ListingEmptyState`, `ListingTabs`, `ListingFilters`, `Gallery`, `FactsRow`, `MortgageCalculator`.
 - `communities/CommunityTile`, `team/` (`TeamGrid`, `PartnerCard`, `AgentHeroCard`), `testimonials/` (`ReviewCard`, `ReviewsSection`), `blog/` (`PostCard`, `PostGrid`), `maps/MapFallback`.
 - `blocks/`: `RenderBlocks` renders `richText`, `stats`, `steps`, `features`, `faq`, `cta`, `imageText`, `downloadList`; `PageFromBlocks` puts trailing `cta` blocks last so a page always ends on its contact band. These are the block types Plan 2's Pages collection must offer (spec 7.4 names a few more: Testimonials, Listings, Team and Lead Form embeds).
-- `forms/`: `LeadForm` (configurable fields, honeypot `company`, Turnstile slot, keeps values after a failed submit), `ValuationSteps`.
+- `forms/`: `LeadForm` (configurable fields, honeypot `company`, keeps values after a failed submit), `ValuationSteps` (errors linked to fields, focus moves to the first invalid field and to each new step), `TurnstileSlot` (an empty `[data-turnstile-slot]` inside both forms where Plan 3 mounts the widget).
 
 Design recipes that visual QA pinned are tested in `e2e/design.spec.ts`; change them there first if the design changes on purpose.
 
@@ -61,6 +61,8 @@ All live in `src/data/index.ts`, are already `async`, and every caller awaits th
 
 Pages are statically prerendered with Cache Components; once data comes from Payload, publish hooks must revalidate the affected routes (tags or paths) or edits will not show.
 
+`slugExists(kind, slug)` backs `src/proxy.ts`, which answers unknown `/listings/*`, `/communities/*`, `/blog/*`, `/blog/category/*` and `/about/team/*` slugs with a real 404 before rendering (under Cache Components the shell would otherwise stream a 200 before `notFound()` runs). Plan 2 must keep it cheap: a slug-only query or a cached slug index, never a full document fetch. `e2e/status.spec.ts` checks it against a production server.
+
 ## 4. Forms and the server action
 
 Every public form posts to `submitLead` in `src/app/actions/leads.ts`, which validates with `validateLead` (`src/lib/leads.ts`) and today only logs (`console.info('[lead]', …)`). The honeypot returns a fake success to bots.
@@ -74,11 +76,11 @@ Every public form posts to `submitLead` in `src/app/actions/leads.ts`, which val
 | Consulting | `/consulting` | `consulting` |
 | Home valuation (3 steps) | `/sell/home-valuation` | `valuation` (`validateValuationStep` in `src/lib/valuation.ts`) |
 
-Hidden fields carry `sourcePage`, `listingSlug`, `communitySlug`, `agentSlug`; extras are `extra.*`. Plan 3 replaces the `console.info` with a Payload `leads` create, Resend notification and auto-reply, Turnstile verification (the slot is in `LeadForm`) and rate limiting.
+Hidden fields carry `sourcePage`, `listingSlug`, `communitySlug`, `agentSlug`; extras are `extra.*`. Plan 3 replaces the `console.info` with a Payload `leads` create, Resend notification and auto-reply, Turnstile verification (mount the widget in `TurnstileSlot`, used by `LeadForm` and `ValuationSteps`) and rate limiting.
 
 ## 5. Stand-ins
 
-Six sample listings (`isStandIn: true`, labelled "Sample"), the community and band photos, and the hero are free-licence stand-ins from Wikimedia Commons, listed in `docs/stand-ins.md` with credits in `public/images/stand-ins/credits.json` (shown on `/credits`). Team photos are the client's own. `NEXT_PUBLIC_SHOW_STANDINS=false` hides the sample listings; `npm run e2e:empty` proves every listings surface then shows its designed empty state.
+Six sample listings (`isStandIn: true`, labelled "Sample"), the community and band photos, and the hero are free-licence stand-ins from Wikimedia Commons, listed in `docs/stand-ins.md` with credits in `public/images/stand-ins/credits.json` (shown on `/credits`). Team photos are the client's own. Sample listings show in `next dev` and tests and are hidden in any production build unless `NEXT_PUBLIC_SHOW_STANDINS=true` (spec 7.8: never published; see `.env.example`). `NEXT_PUBLIC_SHOW_STANDINS=false` hides them anywhere; `npm run e2e:empty` proves every listings surface then shows its designed empty state.
 
 ## 6. Known gaps (deliberate for now)
 

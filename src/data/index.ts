@@ -25,8 +25,13 @@ import { vendorCategories, vendors } from "./vendors";
 
 export type * from "./types";
 
+// Spec 7.8: sample listings are never published. An explicit "true"/"false" wins; unset means on in development
+// and tests, off in a production build, so a deploy that forgets the variable cannot show them.
 export function showStandIns(): boolean {
-  return process.env.NEXT_PUBLIC_SHOW_STANDINS !== "false";
+  const flag = process.env.NEXT_PUBLIC_SHOW_STANDINS;
+  if (flag === "true") return true;
+  if (flag === "false") return false;
+  return process.env.NODE_ENV !== "production";
 }
 
 export async function getSite(): Promise<SiteSettings> {
@@ -139,4 +144,27 @@ export async function getResources(): Promise<Resource[]> {
 
 export async function getPage(slug: string): Promise<Page | null> {
   return pages.find((p) => p.slug === slug) ?? null;
+}
+
+export const postCategories: PostCategory[] = ["buyer", "seller", "homeowner", "market"];
+
+export type SlugKind = "listing" | "community" | "post" | "team" | "category";
+
+/**
+ * Cheap existence check for src/proxy.ts, which answers unknown slugs with a real 404 before the
+ * Cache Components shell streams a 200. Plan 2 backs it with a slug-only Payload query (or a cached slug index).
+ */
+export async function slugExists(kind: SlugKind, slug: string): Promise<boolean> {
+  switch (kind) {
+    case "listing":
+      return (await getListing(slug)) !== null;
+    case "community":
+      return (await getCommunity(slug)) !== null;
+    case "post":
+      return (await getPost(slug)) !== null;
+    case "team":
+      return (await getTeamMember(slug)) !== null;
+    case "category":
+      return (postCategories as string[]).includes(slug);
+  }
 }

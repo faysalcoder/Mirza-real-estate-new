@@ -1,11 +1,26 @@
 "use client";
 
-import { useActionState, useEffect, useId, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { submitLead, type LeadState } from "@/app/actions/leads";
+import { TurnstileSlot } from "./TurnstileSlot";
 import { conditions, propertyTypes, timelines, validateValuationStep, type ValuationData } from "@/lib/valuation";
 
 const STORAGE_KEY = "mirza-valuation";
 const initial: LeadState = { status: "idle" };
+// Required fields per step, in screen order: focus goes to the first invalid one, or the first one of a new step.
+const stepFields: Record<1 | 2 | 3, string[]> = {
+  1: ["address", "type", "beds", "baths"],
+  2: ["condition", "timeline"],
+  3: ["name", "email", "phone"],
+};
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <p id={id} className="mt-1 font-body text-[13px] text-red-700">
+      {message}
+    </p>
+  ) : null;
+}
 
 export function ValuationSteps({ instantValuationUrl }: { instantValuationUrl: string }) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -51,24 +66,42 @@ export function ValuationSteps({ instantValuationUrl }: { instantValuationUrl: s
   const set = (key: keyof ValuationData) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setData((d) => ({ ...d, [key]: e.target.value }));
 
+  // Move focus only after a user action (Next or Back), never on first render or on restoring a saved step.
+  const stepChangedByUser = useRef(false);
+  useEffect(() => {
+    if (!stepChangedByUser.current) return;
+    stepChangedByUser.current = false;
+    document.getElementById(`${id}-${stepFields[step][0]}`)?.focus();
+  }, [step, id]);
+
+  const showErrors = (found: Record<string, string>) => {
+    setErrors(found);
+    const first = stepFields[step].find((k) => found[k]);
+    if (first) document.getElementById(`${id}-${first}`)?.focus();
+  };
+
+  const goTo = (s: 1 | 2 | 3) => {
+    stepChangedByUser.current = true;
+    setStep(s);
+  };
+
   const next = () => {
     const r = validateValuationStep(step, data);
     if (!r.ok) {
-      setErrors(r.errors);
+      showErrors(r.errors);
       return;
     }
     setErrors({});
-    setStep((s) => (s === 1 ? 2 : 3));
+    goTo(step === 1 ? 2 : 3);
   };
 
   const fieldClass = "w-full border border-line bg-white px-3 py-3 font-body text-[16px] text-ink focus:border-primary focus:outline-none";
   const labelClass = "display mb-1 block text-[15px] tracking-[0.08em]";
-  const Err = ({ k }: { k: string }) =>
-    errors[k] || state.errors?.[k] ? (
-      <p id={`${id}-${k}-err`} className="mt-1 font-body text-[13px] text-red-700">
-        {errors[k] ?? state.errors?.[k]}
-      </p>
-    ) : null;
+  const err = (k: string) => errors[k] ?? state.errors?.[k];
+  const a11y = (k: string) => ({
+    "aria-invalid": err(k) ? (true as const) : undefined,
+    "aria-describedby": err(k) ? `${id}-${k}-err` : undefined,
+  });
 
   if (state.status === "success") {
     return (
@@ -106,7 +139,7 @@ export function ValuationSteps({ instantValuationUrl }: { instantValuationUrl: s
         const r = validateValuationStep(3, data);
         if (!r.ok) {
           e.preventDefault();
-          setErrors(r.errors);
+          showErrors(r.errors);
         }
       }}
     >
@@ -133,8 +166,8 @@ export function ValuationSteps({ instantValuationUrl }: { instantValuationUrl: s
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label htmlFor={`${id}-address`} className={labelClass}>Property address</label>
-            <input id={`${id}-address`} className={fieldClass} value={data.address ?? ""} onChange={set("address")} autoComplete="street-address" placeholder="Street, town, NY zip" aria-describedby={errors.address ? `${id}-address-err` : undefined} aria-invalid={errors.address ? true : undefined} />
-            <Err k="address" />
+            <input id={`${id}-address`} className={fieldClass} value={data.address ?? ""} onChange={set("address")} autoComplete="street-address" placeholder="Street, town, NY zip" {...a11y("address")} />
+            <FieldError id={`${id}-address-err`} message={err("address")} />
           </div>
           <div>
             <label htmlFor={`${id}-unit`} className={labelClass}>Unit (optional)</label>
@@ -142,23 +175,23 @@ export function ValuationSteps({ instantValuationUrl }: { instantValuationUrl: s
           </div>
           <div>
             <label htmlFor={`${id}-type`} className={labelClass}>Property type</label>
-            <select id={`${id}-type`} className={fieldClass} value={data.type ?? ""} onChange={set("type")} aria-invalid={errors.type ? true : undefined}>
+            <select id={`${id}-type`} className={fieldClass} value={data.type ?? ""} onChange={set("type")} {...a11y("type")}>
               <option value="">Choose one</option>
               {propertyTypes.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
               ))}
             </select>
-            <Err k="type" />
+            <FieldError id={`${id}-type-err`} message={err("type")} />
           </div>
           <div>
             <label htmlFor={`${id}-beds`} className={labelClass}>Beds</label>
-            <input id={`${id}-beds`} className={fieldClass} inputMode="numeric" value={data.beds ?? ""} onChange={set("beds")} aria-invalid={errors.beds ? true : undefined} />
-            <Err k="beds" />
+            <input id={`${id}-beds`} className={fieldClass} inputMode="numeric" value={data.beds ?? ""} onChange={set("beds")} {...a11y("beds")} />
+            <FieldError id={`${id}-beds-err`} message={err("beds")} />
           </div>
           <div>
             <label htmlFor={`${id}-baths`} className={labelClass}>Baths</label>
-            <input id={`${id}-baths`} className={fieldClass} inputMode="decimal" value={data.baths ?? ""} onChange={set("baths")} aria-invalid={errors.baths ? true : undefined} />
-            <Err k="baths" />
+            <input id={`${id}-baths`} className={fieldClass} inputMode="decimal" value={data.baths ?? ""} onChange={set("baths")} {...a11y("baths")} />
+            <FieldError id={`${id}-baths-err`} message={err("baths")} />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor={`${id}-sqft`} className={labelClass}>Approximate square feet (optional)</label>
@@ -171,23 +204,23 @@ export function ValuationSteps({ instantValuationUrl }: { instantValuationUrl: s
         <div className="grid gap-4">
           <div>
             <label htmlFor={`${id}-condition`} className={labelClass}>Condition</label>
-            <select id={`${id}-condition`} className={fieldClass} value={data.condition ?? ""} onChange={set("condition")} aria-invalid={errors.condition ? true : undefined}>
+            <select id={`${id}-condition`} className={fieldClass} value={data.condition ?? ""} onChange={set("condition")} {...a11y("condition")}>
               <option value="">Choose one</option>
               {conditions.map((c) => (
                 <option key={c.value} value={c.value}>{c.label}</option>
               ))}
             </select>
-            <Err k="condition" />
+            <FieldError id={`${id}-condition-err`} message={err("condition")} />
           </div>
           <div>
             <label htmlFor={`${id}-timeline`} className={labelClass}>When do you plan to sell?</label>
-            <select id={`${id}-timeline`} className={fieldClass} value={data.timeline ?? ""} onChange={set("timeline")} aria-invalid={errors.timeline ? true : undefined}>
+            <select id={`${id}-timeline`} className={fieldClass} value={data.timeline ?? ""} onChange={set("timeline")} {...a11y("timeline")}>
               <option value="">Choose one</option>
               {timelines.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
               ))}
             </select>
-            <Err k="timeline" />
+            <FieldError id={`${id}-timeline-err`} message={err("timeline")} />
           </div>
           <div>
             <label htmlFor={`${id}-reason`} className={labelClass}>Anything we should know? (optional)</label>
@@ -200,18 +233,18 @@ export function ValuationSteps({ instantValuationUrl }: { instantValuationUrl: s
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label htmlFor={`${id}-name`} className={labelClass}>Name</label>
-            <input id={`${id}-name`} name="name" className={fieldClass} value={data.name ?? ""} onChange={set("name")} autoComplete="name" aria-invalid={errors.name ? true : undefined} />
-            <Err k="name" />
+            <input id={`${id}-name`} name="name" className={fieldClass} value={data.name ?? ""} onChange={set("name")} autoComplete="name" {...a11y("name")} />
+            <FieldError id={`${id}-name-err`} message={err("name")} />
           </div>
           <div>
             <label htmlFor={`${id}-email`} className={labelClass}>Email</label>
-            <input id={`${id}-email`} name="email" type="email" className={fieldClass} value={data.email ?? ""} onChange={set("email")} autoComplete="email" aria-invalid={errors.email ? true : undefined} />
-            <Err k="email" />
+            <input id={`${id}-email`} name="email" type="email" className={fieldClass} value={data.email ?? ""} onChange={set("email")} autoComplete="email" {...a11y("email")} />
+            <FieldError id={`${id}-email-err`} message={err("email")} />
           </div>
           <div>
             <label htmlFor={`${id}-phone`} className={labelClass}>Phone</label>
-            <input id={`${id}-phone`} name="phone" type="tel" className={fieldClass} value={data.phone ?? ""} onChange={set("phone")} autoComplete="tel" aria-invalid={errors.phone ? true : undefined} />
-            <Err k="phone" />
+            <input id={`${id}-phone`} name="phone" type="tel" className={fieldClass} value={data.phone ?? ""} onChange={set("phone")} autoComplete="tel" {...a11y("phone")} />
+            <FieldError id={`${id}-phone-err`} message={err("phone")} />
           </div>
           <p className="font-body text-[12px] leading-5 text-ink/60 sm:col-span-2">
             By requesting a report you agree to be contacted by the Mirza team by phone, text or email about your home. We never share your details.
@@ -219,9 +252,10 @@ export function ValuationSteps({ instantValuationUrl }: { instantValuationUrl: s
         </div>
       ) : null}
 
+      <TurnstileSlot />
       <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
         {step > 1 ? (
-          <button type="button" onClick={() => { setErrors({}); setStep((s) => (s === 3 ? 2 : 1)); }} className="display px-5 py-3 text-[16px] tracking-[0.08em] text-ink/70 underline underline-offset-4">
+          <button type="button" onClick={() => { setErrors({}); goTo(step === 3 ? 2 : 1); }} className="display px-5 py-3 text-[16px] tracking-[0.08em] text-ink/70 underline underline-offset-4">
             Back
           </button>
         ) : <span />}
