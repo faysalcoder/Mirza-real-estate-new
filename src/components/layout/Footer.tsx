@@ -3,11 +3,12 @@ import Link from "next/link";
 import { getSite } from "@/data";
 import { popularPages } from "@/data/navigation";
 import { Container } from "@/components/ui/Container";
+import { getNow } from "@/lib/now";
 import { FacebookIcon, InstagramIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 
 export async function Footer() {
   const site = await getSite();
-  const year = new Date().getFullYear();
+  const year = new Date(await getNow()).getFullYear();
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${site.address.street}, ${site.address.city}, ${site.address.state} ${site.address.zip}`,
   )}`;
