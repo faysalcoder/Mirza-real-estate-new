@@ -1,0 +1,169 @@
+export type Image = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+export type ListingStatus = "coming-soon" | "active" | "under-contract" | "sold";
+
+export type PropertyType =
+  | "single-family"
+  | "multi-family"
+  | "condo"
+  | "co-op"
+  | "townhouse"
+  | "land"
+  | "commercial"
+  | "rental";
+
+export type Listing = {
+  id: string;
+  slug: string;
+  title: string;
+  status: ListingStatus;
+  price: number;
+  address: { street: string; city: string; state: string; zip: string };
+  lat?: number;
+  lng?: number;
+  type: PropertyType;
+  beds: number;
+  baths: number;
+  sqft: number;
+  lotSize?: string;
+  yearBuilt?: number;
+  taxesYearly?: number;
+  description: string[];
+  features: string[];
+  gallery: Image[];
+  mlsNumber?: string;
+  externalUrl?: string;
+  communitySlug?: string;
+  agentSlugs: string[];
+  featured: boolean;
+  isStandIn: boolean;
+  listedAt: string;
+  openHouse?: string;
+};
+
+export type Community = {
+  slug: string;
+  name: string;
+  tagline: string;
+  hero: Image;
+  intro: string[];
+  highlights: string[];
+  lat: number;
+  lng: number;
+  featured: boolean;
+};
+
+export type TeamMember = {
+  slug: string;
+  name: string;
+  title: string;
+  license?: string;
+  phone: string;
+  email: string;
+  photo: Image;
+  shortBio: string;
+  bio: string[];
+  languages?: string[];
+  reviewUrl?: string;
+  order: number;
+};
+
+export type TestimonialSource = "zillow" | "google" | "facebook" | "direct";
+export type ServiceType = "bought" | "sold" | "bought-and-sold" | "consulted";
+
+export type Testimonial = {
+  id: string;
+  clientName: string;
+  quote: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  source: TestimonialSource;
+  sourceUrl?: string;
+  serviceType: ServiceType;
+  agentSlug?: string;
+  date: string;
+  featured: boolean;
+  approved: boolean;
+};
+
+export type PostCategory = "buyer" | "seller" | "homeowner" | "market";
+
+export type Post = {
+  slug: string;
+  title: string;
+  category: PostCategory;
+  cover: Image;
+  excerpt: string;
+  body: string[];
+  authorSlug: string;
+  publishedAt: string;
+  tags: string[];
+};
+
+export type Vendor = {
+  id: string;
+  name: string;
+  category: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  notes?: string;
+};
+
+export type VendorGroup = { category: string; vendors: Vendor[] };
+
+export type ResourceCategory = "seller" | "buyer" | "compliance" | "tools";
+
+export type Resource = {
+  id: string;
+  title: string;
+  description: string;
+  category: ResourceCategory;
+  file?: string;
+  url?: string;
+};
+
+export type SiteSettings = {
+  brandName: string;
+  legalName: string;
+  brokerage: string;
+  licenseLine: string;
+  address: { street: string; city: string; state: string; zip: string };
+  phone: string;
+  phoneDisplay: string;
+  sms: string;
+  email: string;
+  hours: { days: string; time: string }[];
+  social: { instagram?: string; facebook?: string; youtube?: string; linkedin?: string };
+  idxSearchUrl: string;
+  instantValuationUrl: string;
+  mortgageUrl: string;
+  dpaUrl: string;
+  heroesUrl: string;
+  fairHousingUrl: string;
+  mlsDisclaimer: string;
+  serviceAreas: string[];
+  established?: string;
+};
+
+export type Block =
+  | { type: "richText"; heading?: string; paragraphs: string[] }
+  | { type: "stats"; heading?: string; items: { value: string; label: string }[] }
+  | { type: "steps"; heading: string; intro?: string; items: { title: string; text: string }[] }
+  | { type: "features"; heading: string; intro?: string; items: { title: string; text: string }[]; image?: Image; tone?: "light" | "primary" }
+  | { type: "faq"; heading: string; items: { q: string; a: string }[] }
+  | { type: "cta"; heading: string; text?: string; label: string; href: string }
+  | { type: "imageText"; heading: string; paragraphs: string[]; image: Image; tone?: "light" | "primary" | "paper"; imageSide?: "left" | "right" }
+  | { type: "downloadList"; heading: string; category: ResourceCategory };
+
+export type Page = {
+  slug: string;
+  title: string;
+  description: string;
+  hero: { image: Image; title: string; subtitle?: string };
+  blocks: Block[];
+};

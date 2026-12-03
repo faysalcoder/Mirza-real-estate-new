@@ -63,13 +63,16 @@ Listings source was decided earlier: manual listings in the dashboard plus a lin
 - Testing: Vitest for utilities and server actions, Playwright for the critical flows (each lead form, admin login, listing publish shows on site).
 - Repo: single app at the project root. `old-site/` and `docs/` stay in the repo. Deployed from `main` to Vercel.
 
-### 7.2 Brand and visual system (my calls, inspired by the model site)
+### 7.2 Brand and visual system (client decision, 2026-12-03)
 
-- Palette: gold `#EBAA01` (accent, buttons, rules), deep green `#143A1C` (headings on light, dark sections), ink `#1A1A1A` (footer), warm off-white `#FAF8F3` (alternate section background), white. Section rhythm like the model: white, off-white, dark-green band, black footer.
-- Type: Montserrat 700/800 uppercase with tight tracking for display and section headings (echoes the model's condensed uppercase without copying Bebas Neue). Inter 400/500 for body at 17px. Rubik dropped.
-- Layout: full-bleed hero with centered search, 12-column grid, 3-up card grids, square corners, 1px gold rules under section headings, generous whitespace. Mobile: single column, sticky call/text bar at the bottom.
-- Imagery: full-bleed photo or muted video hero, real team portraits, real listing photos. Community tiles use photography with dark gradient and uppercase label.
-- Motion: one hero entrance, subtle fade-up on sections, hover lift on cards. Nothing else.
+The design replicates shannonmccarthyteam.com: the same page structure, section order, layout, spacing, typography style and component shapes, with Mirza's content in place of theirs. Only the accent colours change.
+
+- Palette: white page, black footer and dark bands as on the model; accent swapped from the model's steel blue to Mirza gold `#EBAA01` (buttons, heading accents, rules) with deep green `#143A1C` for the dark band and secondary accents; ink `#1A1A1A`.
+- Type: Bebas Neue (the model's face, free on Google Fonts) for headings, nav, buttons and labels, uppercase as on the model; a plain sans (Open Sans, as the model's body declaration) for running text.
+- Layout: exactly the model's: full-bleed photo hero with centered title and search bar, centered uppercase section headings, 3-up card grids, listings tabs, 3 CTA tiles, neighborhood photo-tile grid, team cards, reviews carousel, "get in touch" band, dark footer with popular pages, address block and compliance lines. Square corners.
+- Imagery: full-bleed photo hero, real team portraits, listing photos, community photos with label overlays.
+- Motion: the model's level: hover states, carousel, tabs. No scroll animations beyond what the model does.
+- The model's code, images and copy are never copied; the structure is rebuilt from screenshots and measurements (`docs/research/model-site-design.md`).
 
 ### 7.3 Public site map
 
