@@ -6,6 +6,8 @@ export type LeadState = {
   status: "idle" | "success" | "error";
   errors?: Record<string, string>;
   message?: string;
+  /** Submitted values, returned on error so the form can keep them (React resets forms after an action). */
+  values?: Record<string, string>;
 };
 
 const successMessages: Record<string, string> = {
@@ -44,7 +46,11 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
   };
   const result = validateLead(input);
   if (!result.ok) {
-    return { status: "error", errors: result.errors, message: "Check the fields marked below." };
+    const values: Record<string, string> = {};
+    for (const [k, v] of formData.entries()) {
+      if (typeof v === "string" && k !== "company") values[k] = v;
+    }
+    return { status: "error", errors: result.errors, message: "Check the fields marked below.", values };
   }
   if (!result.bot) {
     // Plan 3 replaces this with a Payload `leads` create and a Resend email.

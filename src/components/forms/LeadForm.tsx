@@ -73,6 +73,7 @@ export function LeadForm({
             id,
             name: f.name,
             required: f.required,
+            defaultValue: state.values?.[f.name] ?? (f.type === "select" ? "" : undefined),
             "aria-invalid": error ? true : undefined,
             "aria-describedby": error ? `${id}-err` : undefined,
             className:
@@ -87,7 +88,7 @@ export function LeadForm({
               {f.type === "textarea" ? (
                 <textarea {...common} rows={4} placeholder={f.placeholder} />
               ) : f.type === "select" ? (
-                <select {...common} defaultValue="">
+                <select {...common}>
                   <option value="" disabled>
                     Choose one
                   </option>

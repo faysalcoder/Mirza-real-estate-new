@@ -6,7 +6,7 @@ import type { TeamMember } from "@/data/types";
 export function PartnerCard({ member }: { member: TeamMember }) {
   return (
     <article className="flex flex-col items-center text-center">
-      <Link href={`/about/team/${member.slug}`} className="block aspect-square w-full max-w-[300px] overflow-hidden">
+      <Link href={`/about/team/${member.slug}`} className="block aspect-square w-full max-w-[300px] overflow-hidden" aria-hidden="true" tabIndex={-1}>
         <Image
           src={member.photo.src}
           alt={member.photo.alt}
