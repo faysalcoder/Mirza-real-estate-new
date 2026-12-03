@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getListing, getListings, getSite, getTeamMember } from "@/data";
 import { formatPrice, statusLabel } from "@/lib/format";
+import { JsonLd, jsonLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const listings = await getListings({ includeStandIns: true });
@@ -43,6 +44,7 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
     <>
       <Header />
       <main id="main" className="pt-[72px] lg:pt-[95px]">
+        <JsonLd data={jsonLd.listing(listing, "https://www.mirzarealestate.com")} />
         <Container width="narrow" className="py-10">
           <nav aria-label="Breadcrumb" className="display mb-6 text-[13px] tracking-[0.08em] text-ink/60">
             <Link href="/listings" className="hover:text-primary">

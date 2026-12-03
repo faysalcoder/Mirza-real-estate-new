@@ -16,6 +16,7 @@ import { Carousel } from "@/components/ui/Carousel";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getCommunities, getListings, getPosts, getSite, getTeam, getTestimonials } from "@/data";
+import { JsonLd, jsonLd } from "@/lib/seo";
 
 export default async function Home() {
   const [site, featured, all, communities, team, testimonials, posts] = await Promise.all([
@@ -32,6 +33,7 @@ export default async function Home() {
     <>
       <Header variant="transparent" />
       <main id="main">
+        <JsonLd data={jsonLd.realEstateAgent(site)} />
         <Hero
           brandName={site.brandName}
           tagline="Buy or sell your home on Long Island and in Queens with a team that answers the phone."
