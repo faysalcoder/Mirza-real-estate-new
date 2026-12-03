@@ -8,7 +8,7 @@ export function CommunityTile({ community, overlay }: { community: Community; ov
       <span className="relative block aspect-[480/220] overflow-hidden">
         <Image
           src={community.hero.src}
-          alt={community.hero.alt}
+          alt=""
           fill
           sizes="(min-width: 1024px) 480px, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
