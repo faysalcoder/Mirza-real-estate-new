@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "service",
+ "category": "home buying and selling representation on Long Island and in Queens",
+ "primary": "Get your home value",
+ "rounds": 3,
+ "start": "2026-12-03T10:28:22.465Z",
+ "by": "gate.mjs --start"
+}
