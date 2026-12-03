@@ -5,7 +5,7 @@ import type { Community } from "@/data/types";
 export function CommunityTile({ community, overlay }: { community: Community; overlay?: boolean }) {
   return (
     <Link href={`/communities/${community.slug}`} className="group block bg-white shadow-card">
-      <span className="relative block aspect-[480/220] overflow-hidden">
+      <span className={`relative block overflow-hidden ${overlay ? "aspect-[3/2]" : "h-[220px]"}`}>
         <Image
           src={community.hero.src}
           alt=""

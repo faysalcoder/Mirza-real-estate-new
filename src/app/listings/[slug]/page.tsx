@@ -42,7 +42,7 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
 
   return (
     <>
-      <Header />
+      <Header variant="opaque" />
       <main id="main" className="pt-[72px] lg:pt-[95px]">
         <JsonLd data={jsonLd.listing(listing, "https://www.mirzarealestate.com")} />
         <Container width="narrow" className="py-10">

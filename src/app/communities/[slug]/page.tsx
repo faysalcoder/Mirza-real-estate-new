@@ -35,7 +35,7 @@ export default async function CommunityPage(props: PageProps<"/communities/[slug
         <section className="bg-white py-16">
           <Container width="tight">
             <h2 className="text-center text-[34px] tracking-[0.04em] text-primary sm:text-[42px]">{community.name}</h2>
-            <div className="mt-6 space-y-5 font-body text-[17px] leading-8 text-ink/85">
+            <div data-community-intro className="display mt-6 space-y-5 text-center text-[20px] leading-9 tracking-[0.04em] text-primary">
               {community.intro.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -92,7 +92,7 @@ export default async function CommunityPage(props: PageProps<"/communities/[slug
                   Thinking of buying or selling here? We can share recent sales, what is coming on the market, and what homes like yours have closed for.
                 </p>
                 <div className="mt-6">
-                  <Button href="/communities" variant="outline-dark">
+                  <Button href="/communities">
                     Back to communities
                   </Button>
                 </div>

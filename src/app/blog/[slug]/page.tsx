@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HeroBand } from "@/components/ui/HeroBand";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getPost, getPosts, getTeamMember } from "@/data";
 import { formatDate } from "@/lib/format";
 import { JsonLd, jsonLd } from "@/lib/seo";
@@ -66,7 +67,7 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
         <section className="bg-white pb-14">
           <Container width="tight">
             <div className="grid gap-6 border-t border-line pt-10 sm:grid-cols-2">
-              <div>
+              <div className={newer ? "" : "hidden sm:block"}>
                 {newer ? (
                   <>
                     <p className="display text-[12px] tracking-[0.1em] text-primary">Newer post</p>
@@ -90,10 +91,10 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
               </div>
             </div>
             <div className="mt-8 flex justify-center gap-3">
-              <Button href="/blog" variant="outline-dark" size="sm">
+              <Button href="/blog" variant="dark" size="sm">
                 Back to blog home
               </Button>
-              <Button href="#main" variant="outline-dark" size="sm">
+              <Button href="#main" variant="dark" size="sm">
                 Back to top
               </Button>
             </div>
@@ -102,8 +103,8 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
 
         <section className="bg-paper py-14">
           <Container width="narrow">
-            <h2 className="text-[26px] tracking-[0.04em] text-primary">Suggested blogs</h2>
-            <div className="mt-6 grid gap-6 sm:grid-cols-3">
+            <SectionHeading tone="primary">Suggested blogs</SectionHeading>
+            <div data-suggested className="mt-8 flex flex-wrap justify-center gap-6 [&>a]:w-full sm:[&>a]:w-[calc((100%-48px)/3)]">
               {suggested.map((p) => (
                 <Link key={p.slug} href={`/blog/${p.slug}`} className="group block">
                   <span className="relative block aspect-[3/2] overflow-hidden">

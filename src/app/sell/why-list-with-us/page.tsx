@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 export default async function WhyListPage() {
   const page = await getPage("why-list-with-us");
   if (!page) notFound();
-  return <PageFromBlocks page={page} />;
+  return <PageFromBlocks page={page} titleBand="Why list with the Mirza team" />;
 }

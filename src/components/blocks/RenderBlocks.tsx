@@ -24,7 +24,7 @@ async function BlockView({ block, index }: { block: Block; index: number }) {
         <section className={`${band} py-16`}>
           <Container width="tight">
             {block.heading ? <SectionHeading>{block.heading}</SectionHeading> : null}
-            <div className="mt-6 space-y-5 text-center font-body text-[17px] leading-8 text-ink/85">
+            <div className={block.paragraphs.length === 1 ? "display mt-6 text-center text-[20px] leading-9 tracking-[0.04em] text-ink/85 sm:text-[22px] sm:leading-10" : "mt-6 space-y-5 text-center font-body text-[17px] leading-8 text-ink/85"}>
               {block.paragraphs.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -53,7 +53,7 @@ async function BlockView({ block, index }: { block: Block; index: number }) {
         <section className={`${band} py-16`}>
           <Container width="narrow">
             <SectionHeading>{block.heading}</SectionHeading>
-            {block.intro ? <p className="mx-auto mt-4 max-w-3xl text-center font-body text-[17px] leading-8 text-ink/80">{block.intro}</p> : null}
+            {block.intro ? <p className="display mx-auto mt-4 max-w-3xl text-center text-[20px] leading-9 tracking-[0.04em] text-ink/80">{block.intro}</p> : null}
             <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {block.items.map((s, i) => (
                 <li key={s.title} className="bg-white p-6 shadow-card">
@@ -71,8 +71,8 @@ async function BlockView({ block, index }: { block: Block; index: number }) {
         <section className={`${block.tone === "primary" ? "bg-primary text-white" : band} py-16`}>
           <Container width="narrow">
             <SectionHeading tone={block.tone === "primary" ? "white" : "ink"}>{block.heading}</SectionHeading>
-            {block.intro ? <p className="mx-auto mt-4 max-w-3xl text-center font-body text-[17px] leading-8 opacity-85">{block.intro}</p> : null}
-            <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {block.intro ? <p className="display mx-auto mt-4 max-w-3xl text-center text-[20px] leading-9 tracking-[0.04em] opacity-85">{block.intro}</p> : null}
+            <ul className="mt-10 flex flex-wrap justify-center gap-6 [&>li]:w-full sm:[&>li]:w-[calc(50%-12px)] lg:[&>li]:w-[calc((100%-48px)/3)]">
               {block.items.map((f) => (
                 <li key={f.title} className="flex gap-3">
                   <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-accent" aria-hidden="true" />

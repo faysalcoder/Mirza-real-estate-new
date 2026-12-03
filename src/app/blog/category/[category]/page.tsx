@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PostCard } from "@/components/blog/PostCard";
+import { PostGrid } from "@/components/blog/PostGrid";
 import { Header } from "@/components/layout/Header";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -40,11 +40,7 @@ export default async function CategoryPage(props: PageProps<"/blog/category/[cat
             {posts.length === 0 ? (
               <p className="display text-center text-[20px] tracking-[0.04em]">No posts in this topic yet.</p>
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {posts.map((p) => (
-                  <PostCard key={p.slug} post={p} />
-                ))}
-              </div>
+              <PostGrid posts={posts} />
             )}
             <div className="mt-10 flex justify-center">
               <Button href="/blog" variant="outline-dark">

@@ -38,7 +38,6 @@ export default async function BuyPage() {
           image={{ src: "/images/stand-ins/community-great-neck.jpg", alt: "A tree-lined street on Long Island", width: 1800, height: 1200 }}
           title="Buy a home on Long Island or in Queens"
           subtitle="Search our listings, every MLS listing, and the homes that are not online yet."
-          height="lg"
         >
           <div className="mt-8 flex justify-center">
             <HeroSearch />

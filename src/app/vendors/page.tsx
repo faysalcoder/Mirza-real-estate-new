@@ -21,7 +21,7 @@ export default async function VendorsPage() {
             <ul className="divide-y divide-line">
               {groups.map((g) => (
                 <li key={g.category} data-vendor-category className="grid gap-4 py-8 md:grid-cols-[320px_1fr]">
-                  <h2 className="text-[28px] tracking-[0.04em] text-primary">{g.category}</h2>
+                  <h2 className="text-[30px] tracking-[0.04em] text-primary sm:text-[36px]">{g.category}</h2>
                   {g.vendors.length === 0 ? (
                     <p className="display text-[14px] tracking-[0.06em] text-ink/50">Recommendations coming soon.</p>
                   ) : (

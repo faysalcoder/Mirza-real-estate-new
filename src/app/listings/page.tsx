@@ -26,7 +26,7 @@ export default async function ListingsPage(props: PageProps<"/listings">) {
           subtitle="Our listings on Long Island and in Queens. For every MLS listing, use the full search."
         />
         <section className="bg-paper py-14">
-          <Container>
+          <Container width="narrow">
             <Suspense fallback={<p className="display text-center text-[18px] tracking-[0.06em]">Loading listings</p>}>
               <Results searchParams={props.searchParams} idxUrl={site.idxSearchUrl} brokerage={site.brokerage} />
             </Suspense>

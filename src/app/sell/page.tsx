@@ -37,7 +37,6 @@ export default async function SellPage() {
           image={{ src: "/images/stand-ins/band-living.jpg", alt: "A living room prepared for sale", width: 1800, height: 1200 }}
           title="Sell your home with the Mirza team"
           subtitle="Start with a free valuation. We reply within one business day."
-          height="lg"
         >
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button href="/sell/home-valuation" variant="accent" size="lg">

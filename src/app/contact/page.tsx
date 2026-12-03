@@ -15,7 +15,7 @@ export default async function ContactPage() {
   const fullAddress = `${site.address.street}, ${site.address.city}, ${site.address.state} ${site.address.zip}`;
   return (
     <>
-      <Header />
+      <Header variant="opaque" />
       <main id="main" className="pt-[72px] lg:pt-[95px]">
         <section className="bg-white py-16">
           <Container width="tight" className="text-center">

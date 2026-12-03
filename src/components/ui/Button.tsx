@@ -2,7 +2,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-type Variant = "primary" | "accent" | "outline" | "outline-dark" | "ghost";
+type Variant = "primary" | "accent" | "dark" | "outline" | "outline-dark" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const base =
@@ -11,6 +11,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-white hover:bg-accent hover:text-ink",
   accent: "bg-accent text-ink hover:bg-primary hover:text-white",
+  dark: "bg-ink text-white hover:bg-primary",
   outline: "border border-white text-white hover:bg-white hover:text-ink",
   "outline-dark": "border border-ink text-ink hover:bg-ink hover:text-white",
   ghost: "text-primary underline-offset-4 hover:underline",

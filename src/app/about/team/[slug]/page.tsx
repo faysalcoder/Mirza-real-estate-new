@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { Header } from "@/components/layout/Header";
 import { ListingGrid } from "@/components/listings/ListingGrid";
+import { HeroSearch } from "@/components/home/HeroSearch";
 import { AgentHeroCard } from "@/components/team/AgentHeroCard";
 import { ReviewCard } from "@/components/testimonials/ReviewCard";
 import { Button } from "@/components/ui/Button";
@@ -36,6 +37,17 @@ export default async function AgentPage(props: PageProps<"/about/team/[slug]">) 
       <Header />
       <main id="main">
         <AgentHeroCard member={member} />
+
+        <section className="bg-paper py-12">
+          <Container width="narrow">
+            <div data-agent-search className="bg-white p-6 text-center shadow-card sm:p-10">
+              <h2 className="text-[28px] tracking-[0.04em] text-primary sm:text-[34px]">Begin your search below</h2>
+              <div className="mt-6 flex justify-center">
+                <HeroSearch className="border border-line" />
+              </div>
+            </div>
+          </Container>
+        </section>
 
         <section className="bg-white py-16">
           <Container width="tight">

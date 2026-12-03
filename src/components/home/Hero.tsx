@@ -7,7 +7,7 @@ export function Hero({ brandName, tagline }: { brandName: string; tagline: strin
     <>
       <section
         id="hero"
-        className="relative flex min-h-[560px] items-center justify-center md:min-h-[760px] lg:min-h-[860px]"
+        className="relative flex min-h-svh items-center justify-center md:min-h-[760px] lg:min-h-[860px]"
       >
         <Image
           src="/images/stand-ins/hero-manhasset.jpg"
@@ -19,8 +19,8 @@ export function Hero({ brandName, tagline }: { brandName: string; tagline: strin
         />
         <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
         <Container className="relative z-10 flex flex-col items-center pt-24 text-center text-white">
-          <h1 className="text-[38px] leading-none tracking-[0.04em] sm:text-[48px]">{brandName}</h1>
-          <p className="display mt-4 max-w-4xl text-[20px] leading-snug tracking-[0.04em] sm:text-[25px]">
+          <h1 className="text-[32px] leading-none tracking-[0.04em] sm:text-[48px]">{brandName}</h1>
+          <p className="display mt-4 max-w-4xl text-[22px] leading-snug tracking-[0.04em] sm:text-[25px]">
             {tagline}
           </p>
           <div className="mt-12 hidden w-full justify-center md:flex">

@@ -29,7 +29,7 @@ export function NavDropdown({ item }: { item: NavItem }) {
   return (
     <div
       ref={ref}
-      className="relative"
+      className="relative flex items-center"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onBlur={(e) => {

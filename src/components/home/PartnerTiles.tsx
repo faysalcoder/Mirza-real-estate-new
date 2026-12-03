@@ -46,7 +46,7 @@ export function PartnerTiles({ site }: { site: SiteSettings }) {
         ))}
       </div>
       <div className="flex justify-center bg-white">
-        <div className="w-full md:w-2/3 lg:w-1/2">
+        <div className="w-full md:w-2/3 lg:w-[960px]">
           <PartnerTile {...tiles[2]} />
         </div>
       </div>

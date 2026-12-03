@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/Container";
 export default function NotFound() {
   return (
     <>
-      <Header />
+      <Header variant="opaque" />
       <main id="main" className="bg-paper pt-[72px] lg:pt-[95px]">
         <Container width="narrow" className="py-24 text-center">
           <h1 className="text-[40px] tracking-[0.04em]">Page not found</h1>

@@ -39,11 +39,11 @@ export function CtaTiles() {
         aria-hidden="true"
       />
       <div className="absolute inset-0 bg-black/30" aria-hidden="true" />
-      <Container width="narrow" className="relative z-10">
-        <div className="grid gap-16 md:grid-cols-3 md:gap-4">
+      <Container className="relative z-10">
+        <div className="grid gap-16 md:grid-cols-3 md:gap-4 lg:grid-cols-[repeat(3,360px)] lg:justify-center lg:gap-3">
           {tiles.map(({ icon: Icon, title, text, href, label }) => (
-            <div key={title} className="relative mt-14 flex flex-col bg-white/90 pt-20 text-center shadow-card">
-              <span className="absolute -top-14 left-1/2 flex h-28 w-28 -translate-x-1/2 items-center justify-center rounded-full bg-primary text-accent">
+            <div key={title} data-cta-tile className="relative mt-14 flex flex-col bg-white/90 pt-20 text-center shadow-card lg:h-[420px]">
+              <span className="absolute -top-[60px] left-1/2 flex h-[120px] w-[120px] -translate-x-1/2 items-center justify-center rounded-full bg-primary text-accent">
                 <Icon className="h-12 w-12" aria-hidden="true" />
               </span>
               <h3 className="px-6 text-[26px] leading-tight tracking-[0.04em] text-primary">{title}</h3>

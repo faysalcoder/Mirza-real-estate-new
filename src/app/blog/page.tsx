@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { PostCard } from "@/components/blog/PostCard";
+import { PostGrid } from "@/components/blog/PostGrid";
 import { Header } from "@/components/layout/Header";
 import { Button } from "@/components/ui/Button";
 import { Carousel } from "@/components/ui/Carousel";
 import { Container } from "@/components/ui/Container";
+import { HeroBand } from "@/components/ui/HeroBand";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getPosts } from "@/data";
 
@@ -17,7 +19,12 @@ export default async function BlogPage() {
   return (
     <>
       <Header />
-      <main id="main" className="pt-[72px] lg:pt-[95px]">
+      <main id="main">
+        <HeroBand
+          image={{ src: "/images/stand-ins/post-street.jpg", alt: "A suburban street on Long Island", width: 1800, height: 1200 }}
+          title="Blog"
+          subtitle="Advice for buyers, sellers and homeowners on Long Island and in Queens."
+        />
         <section className="bg-mist py-16">
           <Container width="narrow">
             <SectionHeading>Most recent blogs</SectionHeading>
@@ -40,11 +47,9 @@ export default async function BlogPage() {
         </section>
         <section className="bg-paper py-16">
           <Container>
-            <h2 className="text-center text-[34px] tracking-[0.04em]">All posts</h2>
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {posts.map((p) => (
-                <PostCard key={p.slug} post={p} excerpt={false} />
-              ))}
+            <SectionHeading>All posts</SectionHeading>
+            <div className="mt-10">
+              <PostGrid posts={posts} excerpt={false} />
             </div>
           </Container>
         </section>

@@ -2,6 +2,13 @@ import type { Listing } from "@/data/types";
 import { ListingCard } from "./ListingCard";
 import { ListingEmptyState } from "./ListingEmptyState";
 
+// A wrapping row that centres a short last row, as the model does, instead of leaving empty grid cells.
+const itemWidth = {
+  2: "w-full sm:w-[calc(50%-12px)]",
+  3: "w-full sm:w-[calc(50%-12px)] lg:w-[calc((100%-48px)/3)]",
+  4: "w-full sm:w-[calc(50%-12px)] lg:w-[calc((100%-72px)/4)]",
+} as const;
+
 export function ListingGrid({
   listings,
   brokerage,
@@ -14,16 +21,12 @@ export function ListingGrid({
   columns?: 2 | 3 | 4;
 }) {
   if (listings.length === 0) return <ListingEmptyState idxUrl={idxUrl} />;
-  const cols =
-    columns === 4
-      ? "sm:grid-cols-2 lg:grid-cols-4"
-      : columns === 2
-        ? "sm:grid-cols-2"
-        : "sm:grid-cols-2 lg:grid-cols-3";
   return (
-    <div className={`grid gap-6 ${cols}`}>
+    <div className="flex flex-wrap justify-center gap-6">
       {listings.map((l) => (
-        <ListingCard key={l.id} listing={l} brokerage={brokerage} />
+        <div key={l.id} className={itemWidth[columns]}>
+          <ListingCard listing={l} brokerage={brokerage} />
+        </div>
       ))}
     </div>
   );

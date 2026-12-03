@@ -6,12 +6,12 @@ import { Container } from "@/components/ui/Container";
 import { MobileMenu } from "./MobileMenu";
 import { NavDropdown } from "./NavDropdown";
 
-export async function Header({ variant = "solid" }: { variant?: "transparent" | "solid" }) {
+export async function Header({ variant = "solid" }: { variant?: "transparent" | "solid" | "opaque" }) {
   const site = await getSite();
   return (
     <header
       className={`absolute inset-x-0 top-0 z-30 text-white ${
-        variant === "solid" ? "bg-black/55" : "bg-gradient-to-b from-black/60 to-transparent"
+        variant === "opaque" ? "bg-ink" : variant === "solid" ? "bg-black/55" : "bg-gradient-to-b from-black/60 to-transparent"
       }`}
     >
       <Container className="flex h-[72px] items-center justify-between lg:h-[95px]">
