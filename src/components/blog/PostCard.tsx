@@ -12,7 +12,7 @@ const categoryLabel: Record<string, string> = {
 
 export function PostCard({ post, excerpt = true }: { post: Post; excerpt?: boolean }) {
   return (
-    <article className="flex h-full flex-col bg-white shadow-card">
+    <article data-post-card className="flex h-full flex-col bg-white shadow-card">
       <Link href={`/blog/${post.slug}`} className="relative block aspect-[290/200] overflow-hidden">
         <Image
           src={post.cover.src}
