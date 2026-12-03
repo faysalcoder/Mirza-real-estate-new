@@ -48,3 +48,16 @@
   text-transform: uppercase;
   letter-spacing: 0.01em;
 }
+
+@utility nav-link {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 14.4px;
+  line-height: 1;
+  color: inherit;
+  transition: color 150ms;
+}
+.nav-link:hover {
+  color: var(--color-accent);
+}
