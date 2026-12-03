@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "e2e",
+  // The empty-state spec needs the stand-ins-hidden build; it runs under playwright.empty.config.ts (npm run e2e:empty).
+  testIgnore: /empty-state\.spec\.ts/,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Mirror of the previous static site (vendored jQuery etc.), not app code.
+    "old-site/**",
   ]),
 ]);
 
