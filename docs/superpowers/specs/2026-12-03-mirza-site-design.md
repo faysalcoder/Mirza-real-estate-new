@@ -56,6 +56,8 @@ Listings source was decided earlier: manual listings in the dashboard plus a lin
 
 ### 7.1 Stack (my calls)
 
+> **Superseded 2026-12-03 (user decision):** the database is MySQL and the dashboard is built inside the Next.js app, not Payload CMS (Payload has no MySQL adapter). See `2026-12-03-mirza-admin-design.md` for the stack, content storage (7.4) and dashboard (7.5); the rest of this spec still holds.
+
 - Next.js 15 (App Router, TypeScript, React Server Components), Tailwind CSS v4, Payload CMS 3 mounted in the same app under `/admin`.
 - Postgres via `@payloadcms/db-postgres` (Neon). Media via `@payloadcms/storage-vercel-blob`. Email via `@payloadcms/email-resend`.
 - Spam protection: Cloudflare Turnstile on every public form, honeypot field, rate limiting on form actions.

@@ -1,6 +1,6 @@
 # Mirza Real Estate v2: admin dashboard on MySQL (design)
 
-Date: 2026-12-03. Status: draft for approval. Supersedes the Payload parts of `2026-12-03-mirza-site-design.md` (sections 7.1 stack, 7.4 content model storage, 7.5 dashboard, phase 1/3 of section 9); everything else in that spec still holds. Front end already built: `docs/design/HANDOFF.md`.
+Date: 2026-12-03. Status: approved by the user 2026-12-03 (MySQL, admin inside the Next.js app, every page editable plus new pages, Save is live). Supersedes the Payload parts of `2026-12-03-mirza-site-design.md` (sections 7.1 stack, 7.4 content model storage, 7.5 dashboard, phase 1/3 of section 9); everything else in that spec still holds. Front end already built: `docs/design/HANDOFF.md`.
 
 ## 1. Intent and why
 
