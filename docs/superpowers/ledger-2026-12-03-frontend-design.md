@@ -19,3 +19,9 @@ Ruling: Task 6 — the empty-state spec counts [data-listing-card] articles (par
 Task 7: complete (commits 687ae26..e2fd35f, tests: npx playwright test e2e/sell.spec.ts →   6 passed (7.8s))
 Task 8: complete (commits e2fd35f..5d1ce29, tests: npx playwright test e2e/communities.spec.ts →   6 passed (5.5s))
 Task 6: complete (commits 5d1ce29..9a2b39b, tests: npm run e2e:empty →   4 passed (11.7s))
+Task 9: complete (commits 9a2b39b..45e500e, tests: npx playwright test e2e/about.spec.ts →   12 passed (9.2s))
+Task 10: complete (commits 45e500e..669982b, tests: npx playwright test e2e/blog.spec.ts →   8 passed (5.7s))
+Task 11: complete (commits 669982b..02cf708, tests: npx playwright test e2e/misc.spec.ts →   12 passed (10.2s))
+Ruling: Task 9 — the photo link in team cards is aria-hidden so each person has one accessible link; a failed form action now returns the submitted values because React 19 resets the form after any action — cost if wrong: none.
+Ruling: Task 11 — the credits page reads public/images/stand-ins/credits.json; review-pending compliance pages carry data-review=pending on <main> — cost if wrong: none.
+Paused 2026-12-03 after Task 11 (user request): remaining = Task 12 (screenshots + handoff), final whole-branch review, finishing-a-development-branch. Work continues from the GitHub repo.
