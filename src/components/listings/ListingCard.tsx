@@ -10,7 +10,7 @@ export async function ListingCard({ listing, brokerage }: { listing: Listing; br
   const cover = listing.gallery[0];
   const badge = listing.featured && listing.status === "active" ? "Featured" : statusLabel[listing.status];
   return (
-    <article className="flex flex-col bg-white shadow-card">
+    <article data-listing-card className="flex flex-col bg-white shadow-card">
       <Link href={`/listings/${listing.slug}`} className="relative block aspect-[4/3] overflow-hidden">
         {cover ? (
           <Image
