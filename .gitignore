@@ -1,0 +1,6 @@
+node_modules/
+.playwright-mcp/
+.superpowers/
+design/.taste-skill/chrome-*/
+design/shots/
+*.zip
