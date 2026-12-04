@@ -19,10 +19,13 @@ export function ItemForm<T>({
   action,
   children,
   className = "space-y-6",
+  initialMessage,
 }: {
   action: (prev: ActionResult<T> | null, formData: FormData) => Promise<ActionResult<T>>;
   children: React.ReactNode;
   className?: string;
+  /** Shown until the first save of this visit (for example "Saved." after creating an item). */
+  initialMessage?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
   const fieldErrors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
@@ -30,6 +33,7 @@ export function ItemForm<T>({
     <FormContext.Provider value={{ fieldErrors, pending }}>
       <form action={formAction} className={className} noValidate>
         <div aria-live="polite">
+          {!state && initialMessage ? <p role="status" className="border-l-4 border-primary bg-white px-4 py-2 text-primary">{initialMessage}</p> : null}
           {state?.ok ? <p role="status" className="border-l-4 border-primary bg-white px-4 py-2 text-primary">{state.message ?? "Saved."}</p> : null}
           {state && !state.ok ? <p role="alert" className="border-l-4 border-red-700 bg-white px-4 py-2 text-red-700">{state.error}</p> : null}
         </div>

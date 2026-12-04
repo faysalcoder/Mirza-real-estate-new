@@ -13,7 +13,7 @@ function Shell({ id, label, help, required, error, children }: { id: string; lab
     <div>
       <label htmlFor={id} className="mb-1 block font-semibold">
         {label}
-        {required ? <span className="ml-1 text-[12px] font-normal text-ink/50">(required)</span> : null}
+        {required ? <span aria-hidden="true" className="ml-1 text-[12px] font-normal text-ink/50">(required)</span> : null}
       </label>
       {children}
       {help ? <p id={`${id}-help`} className="mt-1 text-[13px] text-ink/60">{help}</p> : null}
@@ -22,15 +22,15 @@ function Shell({ id, label, help, required, error, children }: { id: string; lab
   );
 }
 
-function useField(name: string) {
+function useField(name: string, required?: boolean) {
   const id = useId();
   const error = useFormState().fieldErrors[name];
   const describedBy = [error ? `${id}-err` : null, `${id}-help`].filter(Boolean).join(" ");
-  return { id, error, a11y: { "aria-invalid": error ? true : undefined, "aria-describedby": describedBy } };
+  return { id, error, a11y: { "aria-invalid": error ? true : undefined, "aria-describedby": describedBy, "aria-required": required ? true : undefined } };
 }
 
 export function TextField({ name, label, help, required, defaultValue, type = "text", placeholder }: Common & { defaultValue?: string | number | null; type?: "text" | "email" | "url" | "tel" | "number" | "date"; placeholder?: string }) {
-  const { id, error, a11y } = useField(name);
+  const { id, error, a11y } = useField(name, required);
   return (
     <Shell id={id} label={label} help={help} required={required} error={error}>
       <input id={id} name={name} type={type} defaultValue={defaultValue ?? ""} placeholder={placeholder} step={type === "number" ? "any" : undefined} className={inputClass(error)} {...a11y} />
@@ -39,7 +39,7 @@ export function TextField({ name, label, help, required, defaultValue, type = "t
 }
 
 export function TextArea({ name, label, help, required, defaultValue, rows = 4 }: Common & { defaultValue?: string | null; rows?: number }) {
-  const { id, error, a11y } = useField(name);
+  const { id, error, a11y } = useField(name, required);
   return (
     <Shell id={id} label={label} help={help} required={required} error={error}>
       <textarea id={id} name={name} rows={rows} defaultValue={defaultValue ?? ""} className={inputClass(error)} {...a11y} />
@@ -48,7 +48,7 @@ export function TextArea({ name, label, help, required, defaultValue, rows = 4 }
 }
 
 export function SelectField({ name, label, help, required, defaultValue, options, placeholder = "Choose one" }: Common & { defaultValue?: string | number | null; options: { value: string; label: string }[]; placeholder?: string }) {
-  const { id, error, a11y } = useField(name);
+  const { id, error, a11y } = useField(name, required);
   return (
     <Shell id={id} label={label} help={help} required={required} error={error}>
       <select id={id} name={name} defaultValue={defaultValue == null ? "" : String(defaultValue)} className={inputClass(error)} {...a11y}>
