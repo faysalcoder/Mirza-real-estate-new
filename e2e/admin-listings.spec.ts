@@ -15,8 +15,7 @@ async function pickFirstPhoto(page: Page) {
 // A listing from first draft to published to edited to unpublished, checked on the public site each time
 // (Review Focus 2: a save shows at the next request, on every page that shows the listing).
 test.describe("listings in the dashboard", () => {
-  test.beforeEach(async ({ page, isMobile }) => {
-    test.skip(isMobile, "the dashboard is checked at desktop width");
+  test.beforeEach(async ({ page }) => {
     await signInAs(page, "admin");
   });
 

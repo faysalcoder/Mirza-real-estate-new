@@ -4,8 +4,7 @@ import { signInAs } from "./helpers/admin";
 // The media library: uploads with alt text, limits on type and size, files served at /media, no deleting a file in
 // use (Review Focus 3), and photo credits built from the library.
 test.describe("media library", () => {
-  test.beforeEach(async ({ page, isMobile }) => {
-    test.skip(isMobile, "the dashboard is checked at desktop width");
+  test.beforeEach(async ({ page }) => {
     await signInAs(page, "admin");
   });
 

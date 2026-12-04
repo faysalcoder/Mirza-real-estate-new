@@ -6,11 +6,16 @@ const DATABASE_URL = "mysql://root:@localhost:3306/mirza_test";
 // Playwright starts the web server before any global setup, so the server command prepares the database itself.
 const prepareDb = `node --import tsx scripts/db-setup.ts --url=${DATABASE_URL} --fresh && node --import tsx scripts/db-seed.ts --samples=published && node --import tsx scripts/db-test-fixtures.ts`;
 
+// The empty-state and status specs need a production build of an empty database (npm run e2e:empty).
+// The screenshot spec rewrites the tracked PNGs in docs/design/screenshots; it runs only via npm run e2e:shots.
+const ignored = process.env.SHOTS ? [/empty-state\.spec\.ts/] : [/empty-state\.spec\.ts/, /screenshots\.spec\.ts/];
+// Dashboard specs change the shared test database (publishing a listing changes what a public spec counts), so
+// they run in their own project after the public ones. Run one alone with: npx playwright test <file> --project=admin --no-deps
+const adminSpecs = /admin-[\w-]+\.spec\.ts/;
+
 export default defineConfig({
   testDir: "e2e",
-  // The empty-state and status specs need a production build of an empty database (npm run e2e:empty).
-  // The screenshot spec rewrites the tracked PNGs in docs/design/screenshots; it runs only via npm run e2e:shots.
-  testIgnore: process.env.SHOTS ? [/empty-state\.spec\.ts/] : [/empty-state\.spec\.ts/, /screenshots\.spec\.ts/],
+  testIgnore: ignored,
   timeout: 60_000,
   // Generous: the first visit to a route compiles it on the dev server, which is slow while every worker runs.
   expect: { timeout: 20_000 },
@@ -26,7 +31,8 @@ export default defineConfig({
     env: { DATABASE_URL, UPLOAD_DIR: "storage/test-uploads", BETTER_AUTH_SECRET: "test-only-secret-not-for-production-0123456789", BETTER_AUTH_URL: "http://localhost:3100" },
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "mobile", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: "desktop", testIgnore: [...ignored, adminSpecs], use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "mobile", testIgnore: [...ignored, adminSpecs], use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: "admin", testMatch: adminSpecs, dependencies: ["desktop", "mobile"], use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
   ],
 });

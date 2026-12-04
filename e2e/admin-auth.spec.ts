@@ -3,8 +3,6 @@ import { ACCOUNTS, signInAs } from "./helpers/admin";
 
 // Review Focus 1: the dashboard is for signed-in users, and admin-only screens refuse editors on the server.
 test.describe("admin sign-in and roles", () => {
-  test.beforeEach(({ isMobile }) => test.skip(isMobile, "the dashboard is checked at desktop width"));
-
   test("signed-out visitors are sent to the sign-in page", async ({ page }) => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/login/);
