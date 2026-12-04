@@ -8,6 +8,11 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
     exclude: ["e2e/**", "node_modules/**"],
+    // Database tests (marked `// @vitest-environment node`) use the migrated test database.
+    globalSetup: ["./vitest.db-setup.ts"],
+    env: { DATABASE_URL: "mysql://root:@localhost:3306/mirza_test" },
+    // They share one database, so files run one after another.
+    fileParallelism: false,
   },
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
 });

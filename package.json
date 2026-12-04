@@ -11,14 +11,21 @@
     "e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "e2e:empty": "playwright test -c playwright.empty.config.ts",
-    "e2e:shots": "cross-env SHOTS=1 playwright test e2e/screenshots.spec.ts"
+    "e2e:shots": "cross-env SHOTS=1 playwright test e2e/screenshots.spec.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:setup": "tsx --env-file-if-exists=.env.local scripts/db-setup.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db-setup.ts"
   },
   "dependencies": {
+    "better-auth": "^1.7.29",
     "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.87.0",
+    "mysql2": "^3.26.1",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -30,10 +37,12 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4.7.0",
     "cross-env": "^10.1.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "jsdom": "^29.1.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^3.2.7"
   }
