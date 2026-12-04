@@ -4,6 +4,7 @@ import Image from "@tiptap/extension-image";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useId, useState } from "react";
+import { useMediaPicker } from "./MediaPicker";
 
 /**
  * The dashboard's text editor: headings, bold, italic, links, lists, quotes and images from the media library.
@@ -27,6 +28,7 @@ export function RichTextEditor({
   pickImage?: () => Promise<{ src: string; alt: string } | null>;
 }) {
   const id = useId();
+  const libraryPicker = useMediaPicker();
   const [html, setHtml] = useState(defaultValue);
   const editor = useEditor({
     immediatelyRender: false,
@@ -87,8 +89,10 @@ export function RichTextEditor({
 
   const addImage = async () => {
     if (!editor) return;
-    const picked = pickImage
-      ? await pickImage()
+    const fromLibrary = libraryPicker ? async () => { const m = await libraryPicker("image"); return m ? { src: m.url, alt: m.alt } : null; } : undefined;
+    const chooser = pickImage ?? fromLibrary;
+    const picked = chooser
+      ? await chooser()
       : (() => {
           const src = window.prompt("Image address from the media library (starts with /media/)");
           return src ? { src: src.trim(), alt: window.prompt("Describe the image for people who cannot see it") ?? "" } : null;

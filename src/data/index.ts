@@ -21,9 +21,10 @@ import { queryPost, queryPosts } from "./queries/posts";
 import { queryResources, queryVendors } from "./queries/directory";
 import { queryClientPages, queryPage } from "./queries/pages";
 import { queryHomepage, queryNavigation, querySite } from "./queries/settings";
+import { queryCredits, type Credit } from "./queries/media";
 
 export type * from "./types";
-export type { ListingQuery };
+export type { Credit, ListingQuery };
 export { postCategories, slugExists, type SlugKind } from "./queries/slugs";
 
 export async function getSite(): Promise<SiteSettings> {
@@ -137,4 +138,11 @@ export async function getPage(slug: string): Promise<Page | null> {
   cacheTag("pages", "media");
   cacheLife("max");
   return queryPage(slug);
+}
+
+export async function getCredits(): Promise<Credit[]> {
+  "use cache";
+  cacheTag("media");
+  cacheLife("max");
+  return queryCredits();
 }

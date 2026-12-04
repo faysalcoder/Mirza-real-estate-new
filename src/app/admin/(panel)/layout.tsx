@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MediaPickerProvider } from "@/components/admin/MediaPicker";
 import { Sidebar, type SidebarItem } from "@/components/admin/ui/Sidebar";
 import { requireUser } from "@/lib/admin/guard";
 import { signOut } from "../actions";
@@ -52,7 +53,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </form>
         </header>
         <main id="main" className="flex-1 px-8 py-8">
-          {children}
+          <MediaPickerProvider>{children}</MediaPickerProvider>
         </main>
       </div>
     </div>
