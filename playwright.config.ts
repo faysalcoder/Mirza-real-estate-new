@@ -12,7 +12,8 @@ export default defineConfig({
   // The screenshot spec rewrites the tracked PNGs in docs/design/screenshots; it runs only via npm run e2e:shots.
   testIgnore: process.env.SHOTS ? [/empty-state\.spec\.ts/] : [/empty-state\.spec\.ts/, /screenshots\.spec\.ts/],
   timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // Generous: the first visit to a route compiles it on the dev server, which is slow while every worker runs.
+  expect: { timeout: 20_000 },
   fullyParallel: true,
   retries: 0,
   reporter: [["list"]],
