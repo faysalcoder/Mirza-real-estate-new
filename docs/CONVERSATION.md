@@ -53,3 +53,9 @@ State at pause: 27 unit tests and all route tests green on desktop and mobile; `
 **User:** Asked to push everything to https://github.com/faysalcoder/Mirza-real-estate-new.git, add a development guide to continue from another device, add this conversation as a markdown file, and give a prompt to use after cloning.
 
 **Claude:** Committed the remaining work, copied the client documents into `docs/client/` and the execution ledger into `docs/superpowers/`, wrote `docs/DEVELOPMENT.md`, this file and the README, pushed `main` and `design/frontend`.
+
+## 5. Plan 2: admin dashboard on MySQL (2026-12-03 to 2026-12-05)
+
+**User:** Asked for the dashboard on MySQL (XAMPP on the machine). Payload has no MySQL adapter, so Claude laid out two approaches; the user chose an admin built inside the Next.js app (Drizzle + Better Auth) over Laravel + Filament. In the design review the user chose: every page editable plus client-created pages, and Save updates the live site (no separate drafts of live items).
+
+**Claude:** Wrote and committed the admin design (`docs/superpowers/specs/2026-12-03-mirza-admin-design.md`) and Plan 2 (18 tasks), merged Plan 1 into `main` locally, and executed tasks 1 to 12 on `feature/admin-mysql` with TDD and a ledger of rulings (`docs/superpowers/ledger-2026-12-03-admin-mysql.md`). Paused at the user's request to push and continue on another device.
