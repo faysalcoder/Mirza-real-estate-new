@@ -37,3 +37,8 @@ export async function queryPost(slug: string, opts: { includeDrafts?: boolean } 
   const where = opts.includeDrafts ? eq(posts.slug, slug) : and(eq(posts.slug, slug), eq(posts.published, true));
   return (await hydrate(await select().where(where).limit(1)))[0] ?? null;
 }
+
+/** Any post by id, draft or published: for the dashboard preview only (never cached, never public). */
+export async function queryPostById(id: number): Promise<Post | null> {
+  return (await hydrate(await select().where(eq(posts.id, id)).limit(1)))[0] ?? null;
+}

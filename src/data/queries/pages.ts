@@ -32,10 +32,19 @@ export async function queryClientPages(): Promise<{ slug: string; title: string 
     .orderBy(pages.slug);
 }
 
+/** Any page by id, draft or published: for the dashboard preview only. */
+export async function queryPageById(id: number): Promise<Page | null> {
+  const [row] = await db.select().from(pages).where(eq(pages.id, id)).limit(1);
+  return row ? toPage(row) : null;
+}
+
 export async function queryPage(slug: string, opts: { includeDrafts?: boolean } = {}): Promise<Page | null> {
   const where = opts.includeDrafts ? eq(pages.slug, slug) : and(eq(pages.slug, slug), eq(pages.published, true));
   const [row] = await db.select().from(pages).where(where).limit(1);
-  if (!row) return null;
+  return row ? toPage(row) : null;
+}
+
+async function toPage(row: typeof pages.$inferSelect): Promise<Page> {
   const blocks = row.blocks as StoredBlock[];
   const media = await loadMedia([row.heroMediaId, ...blockMediaIds(blocks)]);
   return {
