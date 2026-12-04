@@ -14,12 +14,14 @@
     "e2e:shots": "cross-env SHOTS=1 playwright test e2e/screenshots.spec.ts",
     "db:generate": "drizzle-kit generate",
     "db:setup": "tsx --env-file-if-exists=.env.local scripts/db-setup.ts",
-    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db-setup.ts"
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db-setup.ts",
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/db-seed.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.29",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
+    "image-size": "^2.3.0",
     "lucide-react": "^1.87.0",
     "mysql2": "^3.26.1",
     "next": "16.5.0",
