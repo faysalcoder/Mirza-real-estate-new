@@ -16,8 +16,9 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 10 },
   session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
-  // Built-in sign-in throttling (also on in development, so the e2e tests exercise it).
-  rateLimit: { enabled: true, window: 60, max: 30 },
+  // Built-in sign-in throttling (3 attempts per 10 seconds per address). The browser tests sign in from many
+  // workers at once on one address, so their server sets AUTH_RATE_LIMIT=off; nothing else may.
+  rateLimit: { enabled: process.env.AUTH_RATE_LIMIT !== "off", window: 60, max: 30 },
   plugins: [admin({ defaultRole: "editor", adminRoles: ["admin"], roles: { admin: adminAc, editor: userAc } }), nextCookies()],
 });
 

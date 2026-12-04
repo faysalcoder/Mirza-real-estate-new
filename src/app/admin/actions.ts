@@ -12,7 +12,9 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
   if (!email || !password) return { error: "Enter your email and password.", email };
   try {
     await auth.api.signInEmail({ body: { email, password }, headers: await headers() });
-  } catch {
+  } catch (e) {
+    const status = (e as { statusCode?: number; status?: string })?.statusCode ?? (e as { status?: string })?.status;
+    if (status === 429 || status === "TOO_MANY_REQUESTS") return { error: "Too many sign-in attempts. Wait a minute and try again.", email };
     return { error: "Email or password is incorrect.", email };
   }
   redirect("/admin");

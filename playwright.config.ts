@@ -28,11 +28,12 @@ export default defineConfig({
     url: "http://localhost:3100",
     reuseExistingServer: true,
     timeout: 180_000,
-    env: { DATABASE_URL, UPLOAD_DIR: "storage/test-uploads", BETTER_AUTH_SECRET: "test-only-secret-not-for-production-0123456789", BETTER_AUTH_URL: "http://localhost:3100" },
+    env: { DATABASE_URL, UPLOAD_DIR: "storage/test-uploads", BETTER_AUTH_SECRET: "test-only-secret-not-for-production-0123456789", BETTER_AUTH_URL: "http://localhost:3100", AUTH_RATE_LIMIT: "off" },
   },
   projects: [
     { name: "desktop", testIgnore: [...ignored, adminSpecs], use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile", testIgnore: [...ignored, adminSpecs], use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
-    { name: "admin", testMatch: adminSpecs, dependencies: ["desktop", "mobile"], use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    // Dashboard journeys visit many screens that compile on first use: more time per test, one test per file at once.
+    { name: "admin", testMatch: adminSpecs, dependencies: ["desktop", "mobile"], fullyParallel: false, timeout: 120_000, expect: { timeout: 30_000 }, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
   ],
 });
