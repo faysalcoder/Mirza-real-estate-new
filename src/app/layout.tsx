@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Footer } from "@/components/layout/Footer";
-import { PhoneBar } from "@/components/layout/PhoneBar";
 import { bebas, openSans } from "@/lib/fonts";
 import "./globals.css";
 
@@ -17,11 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${bebas.variable} ${openSans.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col pb-14 md:pb-0">
-        {children}
-        <Footer />
-        <PhoneBar />
-      </body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

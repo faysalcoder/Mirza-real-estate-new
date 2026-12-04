@@ -7,7 +7,10 @@ import { imageOf, loadMedia } from "./media";
 const { pages } = schema;
 
 function blockMediaIds(blocks: StoredBlock[]): number[] {
-  return blocks.flatMap((b) => ("image" in b && typeof b.image === "number" ? [b.image] : []));
+  return blocks.flatMap((b) => {
+    if (b.type === "cards") return b.items.flatMap((i) => (i.image ? [i.image] : []));
+    return "image" in b && typeof b.image === "number" ? [b.image] : [];
+  });
 }
 
 /** Stored blocks (media ids) as the site's blocks (images). */
@@ -15,8 +18,18 @@ export function resolveBlocks(blocks: StoredBlock[], media: Awaited<ReturnType<t
   return blocks.map((b): Block => {
     if (b.type === "imageText") return { ...b, image: imageOf(media, b.image) };
     if (b.type === "features") return { ...b, image: b.image ? imageOf(media, b.image) : undefined };
+    if (b.type === "cards") return { ...b, items: b.items.map((i) => ({ ...i, image: i.image ? imageOf(media, i.image) : undefined })) };
     return b;
   });
+}
+
+/** Published pages the client created (not the built-in ones), for their routes and the sitemap. */
+export async function queryClientPages(): Promise<{ slug: string; title: string }[]> {
+  return db
+    .select({ slug: pages.slug, title: pages.title })
+    .from(pages)
+    .where(and(eq(pages.published, true), eq(pages.builtIn, false)))
+    .orderBy(pages.slug);
 }
 
 export async function queryPage(slug: string, opts: { includeDrafts?: boolean } = {}): Promise<Page | null> {
@@ -29,7 +42,13 @@ export async function queryPage(slug: string, opts: { includeDrafts?: boolean } 
     slug: row.slug,
     title: row.title,
     description: row.description,
-    hero: { image: imageOf(media, row.heroMediaId), title: row.heroTitle, subtitle: row.heroSubtitle ?? undefined, search: row.heroSearch },
+    hero: {
+      image: row.heroMediaId ? imageOf(media, row.heroMediaId) : undefined,
+      title: row.heroTitle,
+      subtitle: row.heroSubtitle ?? undefined,
+      search: row.heroSearch,
+      buttons: row.heroButtons ?? undefined,
+    },
     blocks: resolveBlocks(blocks, media),
     reviewStatus: row.reviewStatus,
     builtIn: row.builtIn,

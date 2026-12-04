@@ -19,7 +19,7 @@ import { queryListing, queryListings, type ListingQuery } from "./queries/listin
 import { queryCommunities, queryCommunity, queryTeam, queryTeamMember, queryTestimonials } from "./queries/people-places";
 import { queryPost, queryPosts } from "./queries/posts";
 import { queryResources, queryVendors } from "./queries/directory";
-import { queryPage } from "./queries/pages";
+import { queryClientPages, queryPage } from "./queries/pages";
 import { queryHomepage, queryNavigation, querySite } from "./queries/settings";
 
 export type * from "./types";
@@ -123,6 +123,13 @@ export async function getResources(): Promise<Resource[]> {
   cacheTag("resources", "media");
   cacheLife("max");
   return queryResources();
+}
+
+export async function getClientPages(): Promise<{ slug: string; title: string }[]> {
+  "use cache";
+  cacheTag("pages");
+  cacheLife("max");
+  return queryClientPages();
 }
 
 export async function getPage(slug: string): Promise<Page | null> {

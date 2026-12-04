@@ -10,6 +10,17 @@ export const leadTypes = [
 
 export type LeadType = (typeof leadTypes)[number];
 
+/** A field on a public form (LeadForm, and the form block in the page editor). */
+export type LeadField = {
+  name: string;
+  label: string;
+  type?: "text" | "email" | "tel" | "textarea" | "select";
+  required?: boolean;
+  options?: string[];
+  autoComplete?: string;
+  placeholder?: string;
+};
+
 export type LeadInput = {
   type: string;
   name?: string;

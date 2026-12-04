@@ -1,5 +1,6 @@
 // Creates the database named in the URL (only mirza or mirza_*) if it is missing, then applies drizzle/ migrations.
-// Usage: npm run db:setup [-- --url=mysql://root:@localhost:3306/mirza_test]
+// Usage: npm run db:setup [-- --url=mysql://root:@localhost:3306/mirza_test] [--fresh]
+// --fresh drops and recreates the database first; it is refused for anything but a mirza_test* database.
 import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
@@ -11,11 +12,18 @@ export function assertMirzaDatabase(url: string): string {
   return name;
 }
 
-export async function setupDatabase(url: string) {
+/** Only throwaway test databases may be dropped. */
+export function assertFreshAllowed(name: string): void {
+  if (!/^mirza_test(_[a-z0-9_]+)?$/.test(name)) throw new Error(`Refusing to drop "${name}": --fresh is for mirza_test* databases only`);
+}
+
+export async function setupDatabase(url: string, opts: { fresh?: boolean } = {}) {
   const name = assertMirzaDatabase(url);
+  if (opts.fresh) assertFreshAllowed(name);
   const serverUrl = new URL(url);
   serverUrl.pathname = "/";
   const server = await mysql.createConnection(serverUrl.toString());
+  if (opts.fresh) await server.query(`DROP DATABASE IF EXISTS \`${name}\``);
   await server.query(`CREATE DATABASE IF NOT EXISTS \`${name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
   await server.end();
   const conn = await mysql.createConnection(url);
@@ -32,7 +40,7 @@ if (isMain) {
     console.error("Set DATABASE_URL or pass --url=");
     process.exit(1);
   }
-  setupDatabase(url)
+  setupDatabase(url, { fresh: process.argv.includes("--fresh") })
     .then((name) => console.log(`Database ${name} is ready.`))
     .catch((e) => {
       console.error(e instanceof Error ? e.message : e);

@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // state, and unknown slugs must answer 404 on `next start` (status.spec.ts). Port 3001, database mirza_test_empty.
 const DATABASE_URL = "mysql://root:@localhost:3306/mirza_test_empty";
 // Playwright starts the web server before any global setup, so the server command prepares the database itself.
-const prepareDb = `node --import tsx scripts/db-setup.ts --url=${DATABASE_URL} && node --import tsx scripts/db-seed.ts --samples=none`;
+const prepareDb = `node --import tsx scripts/db-setup.ts --url=${DATABASE_URL} --fresh && node --import tsx scripts/db-seed.ts --samples=none`;
 
 export default defineConfig({
   testDir: "e2e",

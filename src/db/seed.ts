@@ -21,6 +21,7 @@ import { testimonials } from "./seed-data/testimonials";
 import type { Image } from "@/data/types";
 import type { SeedBlock as Block } from "./seed-data/types";
 import { vendorCategories, vendors } from "./seed-data/vendors";
+import { builtInPages } from "./seed-data/built-in-pages";
 import { paragraphsToHtml } from "@/lib/html";
 import { mediaUrl, writeAt } from "@/lib/storage/local";
 
@@ -298,13 +299,14 @@ export async function seed(db: Db, options: SeedOptions): Promise<void> {
         slug: p.slug,
         title: p.title,
         description: p.description,
-        heroMediaId: await img(p.hero.image),
+        heroMediaId: p.hero.image ? await img(p.hero.image) : null,
         heroTitle: p.hero.title,
         heroSubtitle: p.hero.subtitle ?? null,
-        blocks: await Promise.all(p.blocks.map((b) => storeBlock(b, img))),
+        blocks: withTeamSection(p.slug, await Promise.all(p.blocks.map((b) => storeBlock(b, img)))),
         reviewStatus: "approved" as const,
       })),
     )),
+    ...(await builtInPages(media)).map((p) => ({ ...p, reviewStatus: "approved" as const })),
     ...legalPages.map((p) => ({ ...p, heroMediaId: legalHero, heroSubtitle: null })),
   ];
   for (const p of pageRows) {
@@ -313,6 +315,14 @@ export async function seed(db: Db, options: SeedOptions): Promise<void> {
       .values({ ...p, published: true, builtIn: true })
       .onDuplicateKeyUpdate({ set: { slug: sql`slug` } });
   }
+}
+
+/** The about page shows the team just before its closing contact band. */
+function withTeamSection(slug: string, blocks: StoredBlock[]): StoredBlock[] {
+  if (slug !== "about") return blocks;
+  const last = blocks[blocks.length - 1];
+  const team: StoredBlock = { type: "team", heading: "The partners" };
+  return last?.type === "cta" ? [...blocks.slice(0, -1), team, last] : [...blocks, team];
 }
 
 async function storeBlock(b: Block, img: (i: Image) => Promise<MediaRef>): Promise<StoredBlock> {
@@ -345,6 +355,7 @@ const legalPages: {
     blocks: [
       {
         type: "richText",
+        layout: "document",
         html: [
           "<h2>What we collect</h2><p>When you fill in a form on this site we collect what you type: your name, email address, phone number, the property you ask about and your message. We also collect standard web analytics (pages visited, device type, approximate location) when analytics are enabled and you have accepted them.</p>",
           "<h2>How we use it</h2><p>We use your details to answer your request, to send the report or information you asked for, and to follow up about your real estate needs. By giving us your phone number you agree that we may call or text you about your request. Reply STOP to any text to opt out. Message and data rates may apply.</p>",
@@ -365,6 +376,7 @@ const legalPages: {
     blocks: [
       {
         type: "richText",
+        layout: "document",
         intro:
           "Federal, State and local fair housing laws protect individuals from housing discrimination. It is unlawful to discriminate based on certain protected characteristics, which include, but are not limited to: race, creed, color, national origin, sexual orientation, gender identity or expression, military status, sex, age, disability, marital status, lawful source of income or familial status.",
         html: [
@@ -385,6 +397,7 @@ const legalPages: {
     blocks: [
       {
         type: "richText",
+        layout: "document",
         intro:
           "In accordance with New York State Real Property Law Section 442-h, {{legalName}} ({{brokerage}}) discloses the following standardized operating procedures for prospective homebuyers.",
         html: [
@@ -405,6 +418,7 @@ const legalPages: {
     blocks: [
       {
         type: "richText",
+        layout: "document",
         intro: "We want everyone to be able to use this site, including people who rely on a screen reader, a keyboard or magnification.",
         html: [
           "<p>This site is built to the Web Content Accessibility Guidelines (WCAG) 2.1 level AA: every image has a text alternative, every form field has a visible label, the whole site can be used with a keyboard, and text keeps a readable contrast against its background.</p>",

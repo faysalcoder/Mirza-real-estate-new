@@ -1,10 +1,16 @@
 import type { MetadataRoute } from "next";
-import { getCommunities, getListings, getPosts, getTeam } from "@/data";
+import { getClientPages, getCommunities, getListings, getPosts, getTeam } from "@/data";
 
 const origin = "https://www.mirzarealestate.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [listings, communities, posts, team] = await Promise.all([getListings(), getCommunities(), getPosts(), getTeam()]);
+  const [listings, communities, posts, team, clientPages] = await Promise.all([
+    getListings(),
+    getCommunities(),
+    getPosts(),
+    getTeam(),
+    getClientPages(),
+  ]);
   const staticRoutes = [
     "/",
     "/buy",
@@ -37,5 +43,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...communities.map((c) => ({ url: `${origin}/communities/${c.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     ...posts.map((p) => ({ url: `${origin}/blog/${p.slug}`, lastModified: p.publishedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
     ...team.map((m) => ({ url: `${origin}/about/team/${m.slug}`, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...clientPages.map((p) => ({ url: `${origin}/${p.slug}`, changeFrequency: "monthly" as const, priority: 0.5 })),
   ];
 }

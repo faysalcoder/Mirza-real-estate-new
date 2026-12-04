@@ -6,21 +6,41 @@ import { isSingleParagraph, RichText } from "@/components/ui/RichText";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getResources } from "@/data";
 import type { Block } from "@/data/types";
+import { CardsBlock } from "./CardsBlock";
+import { ContactDetailsBlock, OfficeMapBlock } from "./ContactDetailsBlock";
+import { LeadFormBlock } from "./LeadFormBlock";
+import { ListingsBlock } from "./ListingsBlock";
+import { TeamBlock } from "./TeamBlock";
+import { TestimonialsBlock } from "./TestimonialsBlock";
 
-export async function RenderBlocks({ blocks }: { blocks: Block[] }) {
+/** `path` is the page's public address, recorded by form blocks as the lead's source page. */
+export async function RenderBlocks({ blocks, path }: { blocks: Block[]; path: string }) {
   return (
     <>
       {blocks.map((block, i) => (
-        <BlockView key={i} block={block} index={i} />
+        <BlockView key={i} block={block} index={i} path={path} />
       ))}
     </>
   );
 }
 
-async function BlockView({ block, index }: { block: Block; index: number }) {
-  const band = index % 2 === 0 ? "bg-white" : "bg-paper";
+async function BlockView({ block, index, path }: { block: Block; index: number; path: string }) {
+  // A section's own background wins; otherwise sections alternate white and paper.
+  const chosen = "background" in block ? block.background : undefined;
+  const band = chosen ? (chosen === "paper" ? "bg-paper" : "bg-white") : index % 2 === 0 ? "bg-white" : "bg-paper";
   switch (block.type) {
     case "richText":
+      if (block.layout === "document") {
+        return (
+          <section className={`${band} py-16`}>
+            <Container width="tight">
+              {block.heading ? <h2 className="text-[30px] tracking-[0.04em]">{block.heading}</h2> : null}
+              {block.intro ? <RichText html={`<p>${block.intro}</p>`} className="font-body text-[17px] leading-8 text-ink/85" /> : null}
+              <RichText html={block.html} className="mt-6 space-y-5 font-body text-[16px] leading-7 text-ink/85" />
+            </Container>
+          </section>
+        );
+      }
       return (
         <section className={`${band} py-16`}>
           <Container width="tight">
@@ -52,24 +72,47 @@ async function BlockView({ block, index }: { block: Block; index: number }) {
           </Container>
         </section>
       );
-    case "steps":
+    case "steps": {
+      const layout = block.layout ?? "cards";
       return (
         <section className={`${band} py-16`}>
           <Container width="narrow">
-            <SectionHeading>{block.heading}</SectionHeading>
+            <SectionHeading tone={layout === "list" ? "primary" : "ink"}>{block.heading}</SectionHeading>
             {block.intro ? <p className="display mx-auto mt-4 max-w-3xl text-center text-[20px] leading-9 tracking-[0.04em] text-ink/80">{block.intro}</p> : null}
-            <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {block.items.map((s, i) => (
-                <li key={s.title} className="bg-white p-6 shadow-card">
-                  <span className="display flex h-10 w-10 items-center justify-center bg-primary text-[20px] text-white">{i + 1}</span>
-                  <h3 className="mt-4 text-[22px] tracking-[0.04em]">{s.title}</h3>
-                  <p className="mt-2 font-body text-[15px] leading-7 text-ink/80">{s.text}</p>
-                </li>
-              ))}
-            </ol>
+            {layout === "cards" ? (
+              <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {block.items.map((s, i) => (
+                  <li key={s.title} className="bg-white p-6 shadow-card">
+                    <span className="display flex h-10 w-10 items-center justify-center bg-primary text-[20px] text-white">{i + 1}</span>
+                    <h3 className="mt-4 text-[22px] tracking-[0.04em]">{s.title}</h3>
+                    <p className="mt-2 font-body text-[15px] leading-7 text-ink/80">{s.text}</p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <ol className={layout === "grid" ? "mt-12 grid gap-8 md:grid-cols-2" : "mt-12 space-y-6"}>
+                {block.items.map((s, i) => (
+                  <li key={s.title} className={layout === "list" ? "flex gap-5 bg-white p-6 shadow-card" : "flex gap-5"}>
+                    <span className="display flex h-12 w-12 shrink-0 items-center justify-center bg-primary text-[22px] text-white">{i + 1}</span>
+                    <div>
+                      <h3 className="text-[22px] tracking-[0.04em]">{s.title}</h3>
+                      <p className="mt-2 font-body text-[16px] leading-7 text-ink/80">{s.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {block.button ? (
+              <div className="mt-10 flex justify-center">
+                <Button href={block.button.href} variant="outline-dark">
+                  {block.button.label}
+                </Button>
+              </div>
+            ) : null}
           </Container>
         </section>
       );
+    }
     case "features":
       return (
         <section className={`${block.tone === "primary" ? "bg-primary text-white" : band} py-16`}>
@@ -162,6 +205,20 @@ async function BlockView({ block, index }: { block: Block; index: number }) {
         </section>
       );
     }
+    case "cards":
+      return <CardsBlock block={block} band={band} />;
+    case "listings":
+      return <ListingsBlock block={block} band={band} />;
+    case "leadForm":
+      return <LeadFormBlock block={block} band={band} path={path} />;
+    case "team":
+      return <TeamBlock heading={block.heading} band={band} />;
+    case "testimonials":
+      return <TestimonialsBlock heading={block.heading} agentSlug={block.agentSlug} />;
+    case "contactDetails":
+      return <ContactDetailsBlock heading={block.heading} band={band} />;
+    case "officeMap":
+      return <OfficeMapBlock heading={block.heading} band={band} />;
     default:
       return null;
   }

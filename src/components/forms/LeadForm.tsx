@@ -3,17 +3,9 @@
 import { useActionState, useId } from "react";
 import { submitLead, type LeadState } from "@/app/actions/leads";
 import { TurnstileSlot } from "./TurnstileSlot";
-import type { LeadType } from "@/lib/leads";
+import type { LeadField, LeadType } from "@/lib/leads";
 
-type Field = {
-  name: string;
-  label: string;
-  type?: "text" | "email" | "tel" | "textarea" | "select";
-  required?: boolean;
-  options?: string[];
-  autoComplete?: string;
-  placeholder?: string;
-};
+type Field = LeadField;
 
 const defaultFields: Field[] = [
   { name: "name", label: "Name", required: true, autoComplete: "name" },

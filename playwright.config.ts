@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // mirza_test (sample listings published), never the development database.
 const DATABASE_URL = "mysql://root:@localhost:3306/mirza_test";
 // Playwright starts the web server before any global setup, so the server command prepares the database itself.
-const prepareDb = `node --import tsx scripts/db-setup.ts --url=${DATABASE_URL} && node --import tsx scripts/db-seed.ts --samples=published`;
+const prepareDb = `node --import tsx scripts/db-setup.ts --url=${DATABASE_URL} --fresh && node --import tsx scripts/db-seed.ts --samples=published && node --import tsx scripts/db-test-fixtures.ts`;
 
 export default defineConfig({
   testDir: "e2e",

@@ -1,0 +1,1 @@
+ALTER TABLE `pages` ADD `hero_buttons` json;

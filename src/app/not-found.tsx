@@ -1,25 +1,14 @@
-import { Header } from "@/components/layout/Header";
-import { Button } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
+import { Footer } from "@/components/layout/Footer";
+import { NotFoundView } from "@/components/layout/NotFoundView";
+import { PhoneBar } from "@/components/layout/PhoneBar";
 
+// Unmatched URLs render here, outside the (site) layout, so this page brings its own footer and phone bar.
 export default function NotFound() {
   return (
-    <>
-      <Header variant="opaque" />
-      <main id="main" className="bg-paper pt-[72px] lg:pt-[95px]">
-        <Container width="narrow" className="py-24 text-center">
-          <h1 className="text-[40px] tracking-[0.04em]">Page not found</h1>
-          <p className="mt-4 font-body text-[17px] leading-8 text-ink/80">
-            This page moved or never existed. The listings, the home valuation and the team are one click away.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button href="/">Back to the home page</Button>
-            <Button href="/listings" variant="outline-dark">
-              Homes for sale
-            </Button>
-          </div>
-        </Container>
-      </main>
-    </>
+    <div className="flex min-h-full flex-1 flex-col pb-14 md:pb-0">
+      <NotFoundView />
+      <Footer />
+      <PhoneBar />
+    </div>
   );
 }

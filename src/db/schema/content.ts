@@ -205,6 +205,7 @@ export const pages = mysqlTable("pages", {
   heroTitle: varchar("hero_title", { length: 200 }).notNull(),
   heroSubtitle: varchar("hero_subtitle", { length: 320 }),
   heroSearch: boolean("hero_search").default(false).notNull(),
+  heroButtons: json<{ label: string; href: string; style?: "accent" | "outline" }[]>("hero_buttons"),
   // Ordered content blocks (the site's Block union); validated by zod on save, stored whole.
   blocks: json<unknown[]>("blocks").notNull(),
   published: boolean("published").default(false).notNull(),

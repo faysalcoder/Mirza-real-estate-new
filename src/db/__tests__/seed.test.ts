@@ -27,7 +27,7 @@ describe("seed (mirza_test)", () => {
     expect(await count(schema.communities)).toBe(6);
     expect(await count(schema.teamMembers)).toBe(2);
     expect(await count(schema.posts)).toBe(3);
-    expect(await count(schema.pages)).toBeGreaterThanOrEqual(7);
+    expect(await count(schema.pages)).toBe(11);
     expect(await count(schema.vendorCategories)).toBe(23);
     expect(await count(schema.resources)).toBe(15);
     expect(await count(schema.testimonials)).toBe(2);
