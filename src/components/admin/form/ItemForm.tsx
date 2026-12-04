@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useActionState, useContext } from "react";
+import { createContext, startTransition, useActionState, useContext } from "react";
 import type { ActionResult } from "@/lib/admin/types";
 
 type FormState = { fieldErrors: Record<string, string>; pending: boolean };
@@ -31,7 +31,18 @@ export function ItemForm<T>({
   const fieldErrors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
   return (
     <FormContext.Provider value={{ fieldErrors, pending }}>
-      <form action={formAction} className={className} noValidate>
+      {/* Submitted by hand, not with action={…}: React resets a form after its action runs, which would wipe
+          everything typed when a save is refused. The clicked button (Save / Publish) still goes with the data. */}
+      <form
+        className={className}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+          const data = new FormData(e.currentTarget, submitter);
+          startTransition(() => formAction(data));
+        }}
+      >
         <div aria-live="polite">
           {!state && initialMessage ? <p role="status" className="border-l-4 border-primary bg-white px-4 py-2 text-primary">{initialMessage}</p> : null}
           {state?.ok ? <p role="status" className="border-l-4 border-primary bg-white px-4 py-2 text-primary">{state.message ?? "Saved."}</p> : null}

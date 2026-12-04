@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type ListColumn = { key: string; label: string; multiline?: boolean; placeholder?: string };
 
@@ -15,8 +15,11 @@ export function ListEditor({
   columns,
   defaultValue = [],
   addLabel = "Add",
+  onChange,
 }: {
-  name: string;
+  /** Posts the list as JSON under json:<name>; leave out when `onChange` holds the value. */
+  name?: string;
+  onChange?: (value: unknown[]) => void;
   label: string;
   help?: string;
   columns: ListColumn[];
@@ -27,6 +30,12 @@ export function ListEditor({
   const toRow = (v: unknown): Record<string, string> => (single ? { [columns[0].key]: String(v ?? "") } : Object.fromEntries(columns.map((c) => [c.key, String((v as Record<string, unknown>)?.[c.key] ?? "")])));
   const [rows, setRows] = useState<Record<string, string>[]>(defaultValue.map(toRow));
   const value = rows.filter((r) => columns.some((c) => r[c.key].trim())).map((r) => (single ? r[columns[0].key].trim() : r));
+  const report = useRef(onChange);
+  report.current = onChange;
+  const serialized = JSON.stringify(value);
+  useEffect(() => {
+    report.current?.(JSON.parse(serialized) as unknown[]);
+  }, [serialized]);
   const move = (i: number, by: number) => setRows((rs) => {
     const next = [...rs];
     const [row] = next.splice(i, 1);
@@ -63,7 +72,7 @@ export function ListEditor({
       <button type="button" onClick={() => setRows((rs) => [...rs, Object.fromEntries(columns.map((c) => [c.key, ""]))])} className="mt-2 border border-primary px-3 py-1 text-primary">
         {addLabel}
       </button>
-      <input type="hidden" name={`json:${name}`} value={JSON.stringify(value)} />
+      {name ? <input type="hidden" name={`json:${name}`} value={serialized} /> : null}
     </div>
   );
 }

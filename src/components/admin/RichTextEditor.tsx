@@ -19,8 +19,11 @@ export function RichTextEditor({
   help,
   error,
   pickImage,
+  onChange,
 }: {
-  name: string;
+  /** Posts the HTML under this name; leave out when `onChange` holds the value (page sections). */
+  name?: string;
+  onChange?: (html: string) => void;
   label: string;
   defaultValue?: string;
   help?: string;
@@ -54,7 +57,11 @@ export function RichTextEditor({
         class: "rich-text min-h-48 space-y-3 px-4 py-3 font-body text-[16px] leading-7 focus:outline-none",
       },
     },
-    onUpdate: ({ editor }) => setHtml(editor.isEmpty ? "" : editor.getHTML()),
+    onUpdate: ({ editor }) => {
+      const next = editor.isEmpty ? "" : editor.getHTML();
+      setHtml(next);
+      onChange?.(next);
+    },
   });
 
   const state = useEditorState({
@@ -138,7 +145,7 @@ export function RichTextEditor({
         </div>
         <EditorContent editor={editor} />
       </div>
-      <input type="hidden" name={name} value={html} />
+      {name ? <input type="hidden" name={name} value={html} /> : null}
       {error ? <p className="mt-1 text-[13px] text-red-700">{error}</p> : null}
     </div>
   );

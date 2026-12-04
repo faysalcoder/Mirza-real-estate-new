@@ -17,6 +17,7 @@ export function PublishBar({
   publishLabel = "Publish",
   unpublishLabel = "Unpublish (hide from the site)",
   badgeLabels,
+  canUnpublish = true,
 }: {
   published?: boolean;
   previewHref?: string;
@@ -26,6 +27,8 @@ export function PublishBar({
   publishLabel?: string;
   unpublishLabel?: string;
   badgeLabels?: [string, string];
+  /** False for pages that must stay published (the site's own pages). */
+  canUnpublish?: boolean;
 }) {
   const { pending } = useFormState();
   return (
@@ -33,11 +36,11 @@ export function PublishBar({
       <button type="submit" name="intent" value="save" disabled={pending} className="bg-primary px-5 py-2.5 font-semibold text-white disabled:opacity-60">
         {pending ? "Saving…" : saveLabel}
       </button>
-      {published === undefined ? null : published ? (
+      {published === undefined ? null : published ? (!canUnpublish ? null : (
         <button type="submit" name="intent" value="unpublish" disabled={pending} className="border border-line px-4 py-2.5 hover:bg-paper">
           {unpublishLabel}
         </button>
-      ) : (
+      )) : (
         <button type="submit" name="intent" value="publish" disabled={pending} className="border border-primary px-4 py-2.5 font-semibold text-primary hover:bg-paper">
           {publishLabel}
         </button>

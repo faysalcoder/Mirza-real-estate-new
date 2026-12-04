@@ -89,9 +89,12 @@ export function MediaPicker({
   defaultItem,
   help,
   error,
+  onChange,
 }: {
-  name: string;
+  /** Posts the file id under this name; leave out when `onChange` holds the value (page sections). */
+  name?: string;
   label: string;
+  onChange?: (item: MediaItem | null) => void;
   accept?: Accept;
   defaultItem?: MediaItem | null;
   help?: string;
@@ -111,14 +114,14 @@ export function MediaPicker({
         <div className="min-w-0 flex-1 text-[14px]">
           <p className="truncate">{item ? item.originalName : "Nothing chosen yet"}</p>
           <div className="mt-2 flex gap-2">
-            <button type="button" disabled={!pick} onClick={async () => { const m = await pick?.(accept); if (m) setItem(m); }} className="border border-primary px-3 py-1 text-primary">
+            <button type="button" disabled={!pick} onClick={async () => { const m = await pick?.(accept); if (m) { setItem(m); onChange?.(m); } }} className="border border-primary px-3 py-1 text-primary">
               {item ? "Change" : "Choose"}
             </button>
-            {item ? <button type="button" onClick={() => setItem(null)} className="px-3 py-1 text-ink/70 underline">Remove</button> : null}
+            {item ? <button type="button" onClick={() => { setItem(null); onChange?.(null); }} className="px-3 py-1 text-ink/70 underline">Remove</button> : null}
           </div>
         </div>
       </div>
-      <input type="hidden" name={name} value={item?.id ?? ""} />
+      {name ? <input type="hidden" name={name} value={item?.id ?? ""} /> : null}
       {error ? <p className="mt-1 text-[13px] text-red-700">{error}</p> : null}
     </div>
   );
