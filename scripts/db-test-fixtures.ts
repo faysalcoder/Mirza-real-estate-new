@@ -2,6 +2,7 @@
 // Usage (Playwright web server): node --import tsx scripts/db-test-fixtures.ts
 import { sql } from "drizzle-orm";
 import { closeDb, db, schema } from "@/db/client";
+import { createPasswordUser } from "@/lib/auth-users";
 import { assertMirzaDatabase } from "./db-setup";
 
 const url = process.env.DATABASE_URL ?? "";
@@ -27,6 +28,9 @@ async function main() {
   for (const p of [page("test-landing", true), page("test-landing-draft", false)]) {
     await db.insert(schema.pages).values(p).onDuplicateKeyUpdate({ set: { slug: sql`slug` } });
   }
+  // Dashboard accounts used by e2e/helpers/admin.ts (the database is fresh on every run).
+  await createPasswordUser({ name: "Test Admin", email: "admin@test.local", password: "admin-password-1", role: "admin" });
+  await createPasswordUser({ name: "Test Editor", email: "editor@test.local", password: "editor-password-1", role: "editor" });
   console.log("Test fixtures ready.");
 }
 

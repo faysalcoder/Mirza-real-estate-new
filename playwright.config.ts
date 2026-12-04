@@ -22,7 +22,7 @@ export default defineConfig({
     url: "http://localhost:3100",
     reuseExistingServer: true,
     timeout: 180_000,
-    env: { DATABASE_URL, UPLOAD_DIR: "storage/test-uploads" },
+    env: { DATABASE_URL, UPLOAD_DIR: "storage/test-uploads", BETTER_AUTH_SECRET: "test-only-secret-not-for-production-0123456789", BETTER_AUTH_URL: "http://localhost:3100" },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },

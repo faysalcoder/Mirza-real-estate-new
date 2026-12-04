@@ -1,3 +1,4 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 import { slugExists, type SlugKind } from "@/data";
 import { RESERVED_PATHS } from "@/lib/pages";
@@ -18,6 +19,12 @@ const routes: [RegExp, SlugKind][] = [
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Dashboard: no session cookie, straight to sign-in. A cookie is not trusted here; every admin page and action
+  // checks the session on the server (src/lib/admin/guard.ts).
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (pathname === "/admin/login" || getSessionCookie(request)) return NextResponse.next();
+    return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
   for (const [pattern, kind] of routes) {
     const match = pathname.match(pattern);
     if (!match) continue;
@@ -34,5 +41,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/listings/:slug", "/communities/:slug", "/blog/:slug", "/blog/category/:slug", "/about/team/:slug", "/:slug"],
+  matcher: ["/admin", "/admin/:path*", "/listings/:slug", "/communities/:slug", "/blog/:slug", "/blog/category/:slug", "/about/team/:slug", "/:slug"],
 };
