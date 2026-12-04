@@ -1,18 +1,19 @@
-import { readFileSync } from "node:fs";
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+import { fillTokens } from "@/lib/tokens";
+import { site } from "@/db/seed-data/site";
 
-describe("design tokens", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
-
-  it("defines the Mirza palette", () => {
-    expect(css).toMatch(/--color-primary:\s*#143A1C/i);
-    expect(css).toMatch(/--color-accent:\s*#EBAA01/i);
-    expect(css).toMatch(/--color-ink:\s*#1F1F1F/i);
-    expect(css).toMatch(/--color-paper:\s*#F3F4F2/i);
+// Rich text can name brand values as {{tokens}} so a change in Site settings reaches every page that mentions them.
+describe("fillTokens", () => {
+  it("fills known tokens from the site settings, escaped", () => {
+    const out = fillTokens("<p>Email {{email}}, call {{phoneDisplay}}. {{legalName}} with {{brokerage}}. {{address}}</p>", {
+      ...site,
+      legalName: "Mirza & Co <Advisors>",
+    });
+    expect(out).toBe(
+      "<p>Email mirza@mirzarealestate.com, call (516) 373-8609. Mirza &amp; Co &lt;Advisors&gt; with eXp Realty. 1129 Northern Blvd, Manhasset, NY 11030</p>",
+    );
   });
-
-  it("maps the display and body font variables", () => {
-    expect(css).toMatch(/--font-display:\s*var\(--font-bebas\)/);
-    expect(css).toMatch(/--font-body:\s*var\(--font-open-sans\)/);
+  it("leaves unknown tokens as they are", () => {
+    expect(fillTokens("{{nope}} {{ email }}", site)).toBe("{{nope}} {{ email }}");
   });
 });

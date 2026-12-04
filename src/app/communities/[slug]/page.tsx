@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HeroBand } from "@/components/ui/HeroBand";
 import { getCommunities, getCommunity, getListings, getSite } from "@/data";
+import { RichText } from "@/components/ui/RichText";
+import { atLeastOne } from "@/lib/static-params";
 
 export async function generateStaticParams() {
-  return (await getCommunities()).map((c) => ({ slug: c.slug }));
+  return atLeastOne((await getCommunities()).map((c) => ({ slug: c.slug })), { slug: "none" });
 }
 
 export async function generateMetadata(props: PageProps<"/communities/[slug]">): Promise<Metadata> {
@@ -35,11 +37,7 @@ export default async function CommunityPage(props: PageProps<"/communities/[slug
         <section className="bg-white py-16">
           <Container width="tight">
             <h2 className="text-center text-[34px] tracking-[0.04em] text-primary sm:text-[42px]">{community.name}</h2>
-            <div data-community-intro className="display mt-6 space-y-5 text-center text-[20px] leading-9 tracking-[0.04em] text-primary">
-              {community.intro.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
+            <RichText html={community.intro} data-community-intro className="display mt-6 space-y-5 text-center text-[20px] leading-9 tracking-[0.04em] text-primary" />
           </Container>
         </section>
 

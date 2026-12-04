@@ -1,4 +1,4 @@
-import type { Page } from "./types";
+import type { SeedPage as Page } from "./types";
 
 const img = (file: string, alt: string) => ({
   src: `/images/stand-ins/${file}`,

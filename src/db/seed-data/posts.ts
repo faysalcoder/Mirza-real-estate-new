@@ -1,4 +1,4 @@
-import type { Post } from "./types";
+import type { SeedPost as Post } from "./types";
 
 const cover = (file: string, alt: string) => ({
   src: `/images/stand-ins/${file}`,

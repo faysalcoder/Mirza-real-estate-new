@@ -1,4 +1,4 @@
-import type { TeamMember } from "./types";
+import type { SeedTeamMember as TeamMember } from "./types";
 
 export const team: TeamMember[] = [
   {

@@ -3,7 +3,7 @@
 import { ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { NavItem } from "@/data/navigation";
+import type { NavItem } from "@/data/types";
 
 export function MobileMenu({
   items,

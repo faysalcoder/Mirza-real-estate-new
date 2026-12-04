@@ -2,36 +2,16 @@ import { Home, Search, Star } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import type { Homepage } from "@/data/types";
 
-const tiles = [
-  {
-    icon: Search,
-    title: "Search homes for sale",
-    text: "Our listings are updated as they hit the market, so you see new homes before the crowd.",
-    href: "/listings",
-    label: "Search homes now",
-  },
-  {
-    icon: Home,
-    title: "What's your home worth?",
-    text: "Get a free valuation from the agents who sell in your neighborhood.",
-    href: "/sell/home-valuation",
-    label: "Find out how",
-  },
-  {
-    icon: Star,
-    title: "Why list with us?",
-    text: "Find out what sets our marketing, service and negotiation apart.",
-    href: "/sell/why-list-with-us",
-    label: "Read more about us",
-  },
-];
+const icons = { search: Search, home: Home, star: Star };
 
-export function CtaTiles() {
+export function CtaTiles({ ctas }: { ctas: Homepage["ctas"] }) {
+  const tiles = ctas.tiles.map((t) => ({ ...t, icon: icons[t.icon] }));
   return (
     <section className="relative py-20" aria-label="Next steps">
       <Image
-        src="/images/stand-ins/band-kitchen.jpg"
+        src={ctas.image.src}
         alt=""
         fill
         sizes="100vw"

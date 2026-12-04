@@ -1,13 +1,13 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { getSite } from "@/data";
-import { popularPages } from "@/data/navigation";
+import { getNavigation, getSite } from "@/data";
 import { Container } from "@/components/ui/Container";
 import { getNow } from "@/lib/now";
 import { FacebookIcon, InstagramIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 
 export async function Footer() {
-  const site = await getSite();
+  const [site, nav] = await Promise.all([getSite(), getNavigation()]);
   const year = new Date(await getNow()).getFullYear();
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${site.address.street}, ${site.address.city}, ${site.address.state} ${site.address.zip}`,
@@ -45,7 +45,7 @@ export async function Footer() {
           <div className="text-center md:text-left">
             <h3 className="text-[18px] tracking-[0.06em]">Popular pages</h3>
             <ul className="mt-4 space-y-5">
-              {popularPages.map((p) => (
+              {nav.popular.map((p) => (
                 <li key={p.href}>
                   <Link href={p.href} className="nav-link text-[15px] hover:text-accent">
                     {p.label}
@@ -84,11 +84,12 @@ export async function Footer() {
 
         <div className="mt-16 border-t border-white/40 pt-10 text-center">
           <p className="display flex flex-col gap-3 text-[14px] tracking-[0.08em] sm:block">
-            <Link href="/privacy" className="hover:text-accent">Privacy policy and terms &amp; conditions</Link>
-            <span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>
-            <Link href="/accessibility" className="hover:text-accent">Accessibility</Link>
-            <span className="mx-3 hidden sm:inline" aria-hidden="true">|</span>
-            <Link href="/credits" className="hover:text-accent">Photo credits</Link>
+            {nav.legal.map((l, i) => (
+              <Fragment key={l.href}>
+                {i > 0 ? <span className="mx-3 hidden sm:inline" aria-hidden="true">|</span> : null}
+                <Link href={l.href} className="hover:text-accent">{l.label}</Link>
+              </Fragment>
+            ))}
           </p>
           <p className="display mt-5 flex flex-col items-center gap-3 text-[16px] tracking-[0.08em] sm:block">
             <a href={site.fairHousingUrl} className="underline underline-offset-4 hover:text-accent" target="_blank" rel="noopener noreferrer">

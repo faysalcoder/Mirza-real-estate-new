@@ -1,4 +1,4 @@
-import type { SiteSettings } from "./types";
+import type { SiteSettings } from "@/data/types";
 
 export const site: SiteSettings = {
   brandName: "Mirza Real Estate",

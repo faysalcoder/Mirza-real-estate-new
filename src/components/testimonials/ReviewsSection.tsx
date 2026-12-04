@@ -5,12 +5,12 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Testimonial } from "@/data/types";
 import { ReviewCard } from "./ReviewCard";
 
-export function ReviewsSection({ testimonials }: { testimonials: Testimonial[] }) {
+export function ReviewsSection({ testimonials, heading = "What our clients say" }: { testimonials: Testimonial[]; heading?: string }) {
   return (
     <section className="bg-white py-20" aria-labelledby="reviews-heading">
       <Container>
         <SectionHeading>
-          <span id="reviews-heading">What our clients say</span>
+          <span id="reviews-heading">{heading}</span>
         </SectionHeading>
         {testimonials.length > 0 ? (
           <div className="mt-12">

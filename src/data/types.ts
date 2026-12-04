@@ -33,17 +33,23 @@ export type Listing = {
   lotSize?: string;
   yearBuilt?: number;
   taxesYearly?: number;
-  description: string[];
+  hoaMonthly?: number;
+  /** Rich-text HTML. */
+  description: string;
   features: string[];
   gallery: Image[];
   mlsNumber?: string;
   externalUrl?: string;
+  videoUrl?: string;
+  tourUrl?: string;
   communitySlug?: string;
   agentSlugs: string[];
   featured: boolean;
   isStandIn: boolean;
   listedAt: string;
   openHouse?: string;
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export type Community = {
@@ -51,11 +57,15 @@ export type Community = {
   name: string;
   tagline: string;
   hero: Image;
-  intro: string[];
+  /** Rich-text HTML. */
+  intro: string;
+  gallery: Image[];
   highlights: string[];
   lat: number;
   lng: number;
   featured: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export type TeamMember = {
@@ -67,8 +77,10 @@ export type TeamMember = {
   email: string;
   photo: Image;
   shortBio: string;
-  bio: string[];
+  /** Rich-text HTML. */
+  bio: string;
   languages?: string[];
+  social: { instagram?: string; facebook?: string; linkedin?: string; youtube?: string };
   reviewUrl?: string;
   order: number;
 };
@@ -98,10 +110,13 @@ export type Post = {
   category: PostCategory;
   cover: Image;
   excerpt: string;
-  body: string[];
+  /** Rich-text HTML. */
+  body: string;
   authorSlug: string;
   publishedAt: string;
   tags: string[];
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export type Vendor = {
@@ -111,6 +126,7 @@ export type Vendor = {
   phone?: string;
   email?: string;
   website?: string;
+  address?: string;
   notes?: string;
 };
 
@@ -151,19 +167,39 @@ export type SiteSettings = {
 };
 
 export type Block =
-  | { type: "richText"; heading?: string; paragraphs: string[] }
+  | { type: "richText"; heading?: string; intro?: string; html: string }
   | { type: "stats"; heading?: string; items: { value: string; label: string }[] }
   | { type: "steps"; heading: string; intro?: string; items: { title: string; text: string }[] }
   | { type: "features"; heading: string; intro?: string; items: { title: string; text: string }[]; image?: Image; tone?: "light" | "primary" }
   | { type: "faq"; heading: string; items: { q: string; a: string }[] }
   | { type: "cta"; heading: string; text?: string; label: string; href: string }
-  | { type: "imageText"; heading: string; paragraphs: string[]; image: Image; tone?: "light" | "primary" | "paper"; imageSide?: "left" | "right" }
+  | { type: "imageText"; heading: string; html: string; image: Image; tone?: "light" | "primary" | "paper"; imageSide?: "left" | "right" }
   | { type: "downloadList"; heading: string; category: ResourceCategory };
 
 export type Page = {
   slug: string;
   title: string;
   description: string;
-  hero: { image: Image; title: string; subtitle?: string };
+  hero: { image: Image; title: string; subtitle?: string; search?: boolean };
   blocks: Block[];
+  reviewStatus: "pending" | "approved";
+  builtIn: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
 };
+
+export type Homepage = {
+  hero: { title: string; subtitle: string; image: Image; searchPlaceholder: string };
+  /** Limited HTML (<strong> only). */
+  introHtml: string;
+  tools: { heading: string; tiles: { title: string; text: string; href: string; label: string; image: Image }[] };
+  ctas: { image: Image; tiles: { icon: "search" | "home" | "star"; title: string; text: string; href: string; label: string }[] };
+  sections: { listings: string; communities: string; team: string; reviews: string; posts: string };
+  contactBand: { heading: string; text: string; label: string; href: string; image: Image };
+  featuredCommunitySlugs: string[];
+  featuredTeamSlugs: string[];
+};
+
+export type NavLink = { label: string; href: string; external?: boolean };
+export type NavItem = NavLink & { children?: NavLink[] };
+export type Navigation = { main: NavItem[]; popular: NavLink[]; legal: NavLink[] };

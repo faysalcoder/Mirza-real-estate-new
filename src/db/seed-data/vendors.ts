@@ -1,4 +1,4 @@
-import type { Vendor } from "./types";
+import type { Vendor } from "@/data/types";
 
 // Categories match the model site's directory. Vendor entries are filled in by the client
 // from the dashboard; one example entry per category is omitted on purpose so no invented

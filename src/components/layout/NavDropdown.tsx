@@ -3,7 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import type { NavItem } from "@/data/navigation";
+import type { NavItem } from "@/data/types";
 
 // Disclosure pattern: the label stays a real link (Enter follows it), the chevron is a button that opens the menu
 // on Enter/Space/ArrowDown and moves focus into it; Escape closes and returns focus to the button. Hover still opens.

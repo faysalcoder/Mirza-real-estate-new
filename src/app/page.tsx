@@ -15,12 +15,13 @@ import { Button } from "@/components/ui/Button";
 import { Carousel } from "@/components/ui/Carousel";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getCommunities, getListings, getPosts, getSite, getTeam, getTestimonials } from "@/data";
+import { getCommunities, getHomepage, getListings, getPosts, getSite, getTeam, getTestimonials } from "@/data";
 import { JsonLd, jsonLd } from "@/lib/seo";
 
 export default async function Home() {
-  const [site, featured, all, communities, team, testimonials, posts] = await Promise.all([
+  const [site, home, featured, all, allCommunities, allTeam, testimonials, posts] = await Promise.all([
     getSite(),
+    getHomepage(),
     getListings({ featured: true, limit: 6 }),
     getListings({ limit: 6 }),
     getCommunities(),
@@ -28,23 +29,25 @@ export default async function Home() {
     getTestimonials({ approved: true }),
     getPosts({ limit: 3 }),
   ]);
+  // An empty pick list on the Homepage settings means: show every published community / active team member.
+  const pick = <T extends { slug: string }>(items: T[], slugs: string[]) =>
+    slugs.length ? slugs.map((s) => items.find((i) => i.slug === s)).filter((i): i is T => Boolean(i)) : items;
+  const communities = pick(allCommunities, home.featuredCommunitySlugs);
+  const team = pick(allTeam, home.featuredTeamSlugs);
 
   return (
     <>
       <Header variant="transparent" />
       <main id="main">
         <JsonLd data={jsonLd.realEstateAgent(site)} />
-        <Hero
-          brandName={site.brandName}
-          tagline="Buy or sell your home on Long Island and in Queens with a team that answers the phone."
-        />
-        <Intro brandName={site.brandName} areas="Nassau County, Suffolk County and Queens" />
-        <PartnerTiles site={site} />
+        <Hero hero={home.hero} />
+        <Intro html={home.introHtml} />
+        <PartnerTiles tools={home.tools} />
 
         <section className="bg-paper py-20" aria-labelledby="listings-heading">
           <Container width="narrow">
             <SectionHeading tone="primary">
-              <span id="listings-heading">Home listings</span>
+              <span id="listings-heading">{home.sections.listings}</span>
             </SectionHeading>
             <div className="mt-8">
               <ListingTabs
@@ -68,12 +71,12 @@ export default async function Home() {
           </Container>
         </section>
 
-        <CtaTiles />
+        <CtaTiles ctas={home.ctas} />
 
         <section className="bg-paper py-20" aria-labelledby="communities-heading">
           <Container>
             <SectionHeading tone="primary">
-              <span id="communities-heading">Explore our communities</span>
+              <span id="communities-heading">{home.sections.communities}</span>
             </SectionHeading>
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {communities.map((c) => (
@@ -91,7 +94,7 @@ export default async function Home() {
         <section className="bg-mist py-20" aria-labelledby="team-heading">
           <Container width="narrow">
             <SectionHeading tone="primary">
-              <span id="team-heading">Meet the partners</span>
+              <span id="team-heading">{home.sections.team}</span>
             </SectionHeading>
             <div className="mx-auto mt-12 grid max-w-3xl gap-12 sm:grid-cols-2">
               {team.map((m) => (
@@ -106,12 +109,12 @@ export default async function Home() {
           </Container>
         </section>
 
-        <ReviewsSection testimonials={testimonials} />
+        <ReviewsSection testimonials={testimonials} heading={home.sections.reviews} />
 
         <section className="bg-paper py-20" aria-labelledby="blog-heading">
           <Container width="narrow">
             <SectionHeading>
-              <span id="blog-heading">From the blog</span>
+              <span id="blog-heading">{home.sections.posts}</span>
             </SectionHeading>
             <div className="mt-12">
               <Carousel ariaLabel="Latest posts" items={posts.map((p) => <PostCard key={p.slug} post={p} />)} />
@@ -124,7 +127,7 @@ export default async function Home() {
           </Container>
         </section>
 
-        <ContactBand />
+        <ContactBand {...home.contactBand} />
       </main>
     </>
   );

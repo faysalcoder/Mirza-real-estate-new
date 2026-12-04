@@ -4,7 +4,13 @@ import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId } from "react";
 
-export function HeroSearch({ className = "" }: { className?: string }) {
+export function HeroSearch({
+  className = "",
+  placeholder = "Search by city, neighborhood or zip code",
+}: {
+  className?: string;
+  placeholder?: string;
+}) {
   const router = useRouter();
   const id = useId();
   return (
@@ -24,7 +30,7 @@ export function HeroSearch({ className = "" }: { className?: string }) {
         id={id}
         type="search"
         name="q"
-        placeholder="Search by city, neighborhood or zip code"
+        placeholder={placeholder}
         className="h-[52px] min-w-0 flex-1 border-0 bg-white px-4 font-body text-[16px] text-ink placeholder:text-ink/60 focus:outline-none"
         autoComplete="off"
       />

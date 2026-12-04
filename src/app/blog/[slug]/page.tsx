@@ -10,11 +10,13 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getPost, getPosts, getTeamMember } from "@/data";
 import { formatDate } from "@/lib/format";
 import { JsonLd, jsonLd } from "@/lib/seo";
+import { RichText } from "@/components/ui/RichText";
+import { atLeastOne } from "@/lib/static-params";
 
 const origin = "https://www.mirzarealestate.com";
 
 export async function generateStaticParams() {
-  return (await getPosts()).map((p) => ({ slug: p.slug }));
+  return atLeastOne((await getPosts()).map((p) => ({ slug: p.slug })), { slug: "none" });
 }
 
 export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promise<Metadata> {
@@ -49,11 +51,7 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
               {author ? ` · ${author.name}` : ""}
               <span className="sr-only"> ({formatDate(post.publishedAt)})</span>
             </p>
-            <div data-post-body className="mt-6 space-y-5 font-body text-[17px] leading-8 text-ink/85">
-              {post.body.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
+            <RichText html={post.body} data-post-body className="mt-6 space-y-5 font-body text-[17px] leading-8 text-ink/85" />
             <div className="mt-10 bg-paper p-6 text-center">
               <p className="display text-[22px] tracking-[0.04em]">Thinking about your next move?</p>
               <p className="mt-2 font-body text-[15px] leading-7 text-ink/80">We answer the phone, and we will tell you where you stand before you decide anything.</p>

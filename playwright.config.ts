@@ -1,8 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Route and admin tests run against their own dev server (port 3100) reading the seeded test database
+// mirza_test (sample listings published), never the development database.
+const DATABASE_URL = "mysql://root:@localhost:3306/mirza_test";
+// Playwright starts the web server before any global setup, so the server command prepares the database itself.
+const prepareDb = `node --import tsx scripts/db-setup.ts --url=${DATABASE_URL} && node --import tsx scripts/db-seed.ts --samples=published`;
+
 export default defineConfig({
   testDir: "e2e",
-  // The empty-state spec needs the stand-ins-hidden build; it runs under playwright.empty.config.ts (npm run e2e:empty).
+  // The empty-state and status specs need a production build of an empty database (npm run e2e:empty).
   // The screenshot spec rewrites the tracked PNGs in docs/design/screenshots; it runs only via npm run e2e:shots.
   testIgnore: process.env.SHOTS ? [/empty-state\.spec\.ts/] : [/empty-state\.spec\.ts/, /screenshots\.spec\.ts/],
   timeout: 60_000,
@@ -10,12 +16,13 @@ export default defineConfig({
   fullyParallel: true,
   retries: 0,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
+  use: { baseURL: "http://localhost:3100", trace: "retain-on-failure" },
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
+    command: `${prepareDb} && next dev -p 3100`,
+    url: "http://localhost:3100",
     reuseExistingServer: true,
     timeout: 180_000,
+    env: { DATABASE_URL, UPLOAD_DIR: "storage/test-uploads" },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },

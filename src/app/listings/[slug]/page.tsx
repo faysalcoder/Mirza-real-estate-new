@@ -14,10 +14,11 @@ import { Container } from "@/components/ui/Container";
 import { getListing, getListings, getSite, getTeamMember } from "@/data";
 import { formatPrice, statusLabel } from "@/lib/format";
 import { JsonLd, jsonLd } from "@/lib/seo";
+import { RichText } from "@/components/ui/RichText";
+import { atLeastOne } from "@/lib/static-params";
 
 export async function generateStaticParams() {
-  const listings = await getListings({ includeStandIns: true });
-  return listings.map((l) => ({ slug: l.slug }));
+  return atLeastOne((await getListings()).map((l) => ({ slug: l.slug })), { slug: "none" });
 }
 
 export async function generateMetadata(props: PageProps<"/listings/[slug]">): Promise<Metadata> {
@@ -76,11 +77,7 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
           <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_360px]">
             <div>
               <h2 className="text-[26px] tracking-[0.04em]">About this home</h2>
-              <div className="mt-4 space-y-4 font-body text-[17px] leading-8 text-ink/85">
-                {listing.description.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
+              <RichText html={listing.description} className="mt-4 space-y-4 font-body text-[17px] leading-8 text-ink/85" />
 
               <h2 className="mt-10 text-[26px] tracking-[0.04em]">Features</h2>
               <ul className="mt-4 grid gap-2 font-body text-[16px] sm:grid-cols-2">

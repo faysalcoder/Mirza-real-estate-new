@@ -1,6 +1,6 @@
 // What the JSON columns (settings values, page blocks) hold. Images are media ids here; the public getters
 // turn them into `Image` objects, so replacing a file in the media library updates every place that uses it.
-import type { NavItem } from "@/data/navigation";
+import type { NavItem } from "@/data/types";
 import type { ResourceCategory, SiteSettings } from "@/data/types";
 
 export type MediaRef = number;

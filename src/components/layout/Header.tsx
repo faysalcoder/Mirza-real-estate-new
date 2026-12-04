@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getSite } from "@/data";
-import { mainNav } from "@/data/navigation";
+import { getNavigation, getSite } from "@/data";
 import { Container } from "@/components/ui/Container";
 import { MobileMenu } from "./MobileMenu";
 import { NavDropdown } from "./NavDropdown";
 
 export async function Header({ variant = "solid" }: { variant?: "transparent" | "solid" | "opaque" }) {
-  const site = await getSite();
+  const [site, nav] = await Promise.all([getSite(), getNavigation()]);
   return (
     <header
       className={`absolute inset-x-0 top-0 z-30 text-white ${
@@ -42,7 +41,7 @@ export async function Header({ variant = "solid" }: { variant?: "transparent" | 
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-8">
-          {mainNav.map((item) =>
+          {nav.main.map((item) =>
             item.children ? (
               <NavDropdown key={item.href} item={item} />
             ) : (
@@ -59,7 +58,7 @@ export async function Header({ variant = "solid" }: { variant?: "transparent" | 
           </Link>
         </nav>
 
-        <MobileMenu items={mainNav} phone={site.sms} phoneDisplay={site.phoneDisplay} />
+        <MobileMenu items={nav.main} phone={site.sms} phoneDisplay={site.phoneDisplay} />
       </Container>
     </header>
   );

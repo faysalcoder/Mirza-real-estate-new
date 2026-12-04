@@ -2,42 +2,16 @@ import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import type { SiteSettings } from "@/data/types";
+import type { Homepage } from "@/data/types";
 
-export function PartnerTiles({ site }: { site: SiteSettings }) {
-  const tiles = [
-    {
-      title: "Find out what your home is worth",
-      text: "A free, no-obligation valuation from agents who sell in your neighborhood.",
-      href: "/sell/home-valuation",
-      label: "Get your home value",
-      image: "/images/stand-ins/community-manhasset.jpg",
-      alt: "A residential street in Manhasset",
-    },
-    {
-      title: "Down payment assistance",
-      text: "Programs that can cover part of your down payment and closing costs.",
-      href: site.dpaUrl,
-      label: "See the programs",
-      image: "/images/stand-ins/community-floral-park.jpg",
-      alt: "A street of homes in Floral Park",
-    },
-    {
-      title: "Mortgage pre-approval",
-      text: "Know what you can afford before you look, through our mortgage partner.",
-      href: site.mortgageUrl,
-      label: "Start a pre-approval",
-      image: "/images/stand-ins/band-kitchen.jpg",
-      alt: "A renovated kitchen",
-    },
-  ];
-
+export function PartnerTiles({ tools }: { tools: Homepage["tools"] }) {
+  const tiles = tools.tiles.map((t) => ({ ...t, image: t.image.src, alt: t.image.alt }));
   return (
     <section className="bg-white pt-20" aria-labelledby="partners-heading">
       <Container>
-        <SectionHeading>Tools for buyers and sellers</SectionHeading>
+        <SectionHeading>{tools.heading}</SectionHeading>
         <p id="partners-heading" className="sr-only">
-          Tools for buyers and sellers
+          {tools.heading}
         </p>
       </Container>
       <div className="mt-12 grid md:grid-cols-2">

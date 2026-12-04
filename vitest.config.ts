@@ -10,6 +10,7 @@ export default defineConfig({
     exclude: ["e2e/**", "node_modules/**"],
     // Database tests (marked `// @vitest-environment node`) use the migrated test database.
     globalSetup: ["./vitest.db-setup.ts"],
+    setupFiles: ["./vitest.setup.ts"],
     env: { DATABASE_URL: "mysql://root:@localhost:3306/mirza_test", UPLOAD_DIR: "storage/test-uploads" },
     // They share one database, so files run one after another.
     fileParallelism: false,

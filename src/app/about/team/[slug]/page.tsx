@@ -9,9 +9,11 @@ import { ReviewCard } from "@/components/testimonials/ReviewCard";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getListings, getSite, getTeam, getTeamMember, getTestimonials } from "@/data";
+import { RichText } from "@/components/ui/RichText";
+import { atLeastOne } from "@/lib/static-params";
 
 export async function generateStaticParams() {
-  return (await getTeam()).map((m) => ({ slug: m.slug }));
+  return atLeastOne((await getTeam()).map((m) => ({ slug: m.slug })), { slug: "none" });
 }
 
 export async function generateMetadata(props: PageProps<"/about/team/[slug]">): Promise<Metadata> {
@@ -52,11 +54,7 @@ export default async function AgentPage(props: PageProps<"/about/team/[slug]">) 
         <section className="bg-white py-16">
           <Container width="tight">
             <h2 className="text-[28px] tracking-[0.04em]">About {first}</h2>
-            <div className="mt-5 space-y-5 font-body text-[17px] leading-8 text-ink/85">
-              {member.bio.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
+            <RichText html={member.bio} className="mt-5 space-y-5 font-body text-[17px] leading-8 text-ink/85" />
           </Container>
         </section>
 

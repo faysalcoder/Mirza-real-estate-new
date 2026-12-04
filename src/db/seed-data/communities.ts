@@ -1,4 +1,4 @@
-import type { Community } from "./types";
+import type { SeedCommunity as Community } from "./types";
 
 const img = (file: string, alt: string) => ({
   src: `/images/stand-ins/${file}`,

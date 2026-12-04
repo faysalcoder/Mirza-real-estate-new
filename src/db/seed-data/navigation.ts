@@ -1,8 +1,6 @@
-export type NavItem = {
-  label: string;
-  href: string;
-  children?: { label: string; href: string; external?: boolean }[];
-};
+import type { NavItem } from "@/data/types";
+
+export type { NavItem };
 
 export const mainNav: NavItem[] = [
   { label: "Buy", href: "/buy" },

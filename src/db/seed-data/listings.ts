@@ -1,4 +1,4 @@
-import type { Listing } from "./types";
+import type { SeedListing as Listing } from "./types";
 
 const img = (file: string, alt: string) => ({
   src: `/images/stand-ins/${file}`,
@@ -8,7 +8,7 @@ const img = (file: string, alt: string) => ({
 });
 
 // Sample listings for development and design review only. Every item is `isStandIn: true`
-// and is hidden when NEXT_PUBLIC_SHOW_STANDINS=false. Real listings come from the dashboard.
+// and the seed stores them as drafts (spec 7.8); only test databases publish them. Real listings come from the dashboard.
 export const listings: Listing[] = [
   {
     id: "l-1",

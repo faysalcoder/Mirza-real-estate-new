@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-// Runs against a build with NEXT_PUBLIC_SHOW_STANDINS=false (playwright.empty.config.ts).
+// Runs against a production build of a database with no listings (playwright.empty.config.ts).
 const surfaces = ["/", "/buy", "/listings", "/communities/manhasset"];
 
 for (const path of surfaces) {

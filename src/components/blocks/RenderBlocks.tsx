@@ -2,6 +2,7 @@ import { CheckCircle2, Download } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { isSingleParagraph, RichText } from "@/components/ui/RichText";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getResources } from "@/data";
 import type { Block } from "@/data/types";
@@ -24,11 +25,14 @@ async function BlockView({ block, index }: { block: Block; index: number }) {
         <section className={`${band} py-16`}>
           <Container width="tight">
             {block.heading ? <SectionHeading>{block.heading}</SectionHeading> : null}
-            <div className={block.paragraphs.length === 1 ? "display mt-6 text-center text-[20px] leading-9 tracking-[0.04em] text-ink/85 sm:text-[22px] sm:leading-10" : "mt-6 space-y-5 text-center font-body text-[17px] leading-8 text-ink/85"}>
-              {block.paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
+            <RichText
+              html={block.html}
+              className={
+                isSingleParagraph(block.html)
+                  ? "display mt-6 text-center text-[20px] leading-9 tracking-[0.04em] text-ink/85 sm:text-[22px] sm:leading-10"
+                  : "mt-6 space-y-5 text-center font-body text-[17px] leading-8 text-ink/85"
+              }
+            />
           </Container>
         </section>
       );
@@ -128,11 +132,7 @@ async function BlockView({ block, index }: { block: Block; index: number }) {
             <div className="flex items-center px-6 py-14 sm:px-12 lg:px-16">
               <div className="max-w-xl">
                 <h2 className="text-[30px] tracking-[0.04em] sm:text-[36px]">{block.heading}</h2>
-                <div className="mt-5 space-y-4 font-body text-[16px] leading-7 opacity-90">
-                  {block.paragraphs.map((p, i) => (
-                    <p key={i}>{p}</p>
-                  ))}
-                </div>
+                <RichText html={block.html} className="mt-5 space-y-4 font-body text-[16px] leading-7 opacity-90" />
               </div>
             </div>
           </div>

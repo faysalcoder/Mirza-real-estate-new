@@ -1,4 +1,4 @@
-import type { Testimonial } from "./types";
+import type { Testimonial } from "@/data/types";
 
 // Sample reviews for development only. None is approved: the public site renders
 // only `approved: true` items, which the client adds from their Zillow and Google reviews.
