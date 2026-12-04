@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LeadForm } from "@/components/forms/LeadForm";
@@ -40,6 +41,20 @@ export default async function CommunityPage(props: PageProps<"/communities/[slug
             <RichText html={community.intro} data-community-intro className="display mt-6 space-y-5 text-center text-[20px] leading-9 tracking-[0.04em] text-primary" />
           </Container>
         </section>
+
+        {community.gallery.length ? (
+          <section className="bg-white pb-16" aria-label={`Photos of ${community.name}`}>
+            <Container width="narrow">
+              <ul data-community-gallery className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {community.gallery.map((img) => (
+                  <li key={img.src} className="relative aspect-[4/3] overflow-hidden">
+                    <Image src={img.src} alt={img.alt} fill sizes="(min-width: 768px) 240px, 50vw" className="object-cover" />
+                  </li>
+                ))}
+              </ul>
+            </Container>
+          </section>
+        ) : null}
 
         <section className="bg-paper py-16">
           <Container width="narrow">

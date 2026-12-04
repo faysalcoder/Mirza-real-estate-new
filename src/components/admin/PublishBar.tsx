@@ -14,12 +14,18 @@ export function PublishBar({
   publicHref,
   savedBy,
   saveLabel = "Save",
+  publishLabel = "Publish",
+  unpublishLabel = "Unpublish (hide from the site)",
+  badgeLabels,
 }: {
   published?: boolean;
   previewHref?: string;
   publicHref?: string;
   savedBy?: string;
   saveLabel?: string;
+  publishLabel?: string;
+  unpublishLabel?: string;
+  badgeLabels?: [string, string];
 }) {
   const { pending } = useFormState();
   return (
@@ -29,16 +35,16 @@ export function PublishBar({
       </button>
       {published === undefined ? null : published ? (
         <button type="submit" name="intent" value="unpublish" disabled={pending} className="border border-line px-4 py-2.5 hover:bg-paper">
-          Unpublish (hide from the site)
+          {unpublishLabel}
         </button>
       ) : (
         <button type="submit" name="intent" value="publish" disabled={pending} className="border border-primary px-4 py-2.5 font-semibold text-primary hover:bg-paper">
-          Publish
+          {publishLabel}
         </button>
       )}
       {previewHref ? <Link href={previewHref} target="_blank" className="text-primary underline underline-offset-4">Preview</Link> : null}
       {publicHref && published ? <a href={publicHref} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">View on the site</a> : null}
-      {published !== undefined ? <StatusBadge published={published} /> : null}
+      {published !== undefined ? <StatusBadge published={published} labels={badgeLabels} /> : null}
       {savedBy ? <span className="ml-auto text-[13px] text-ink/60">{savedBy}</span> : null}
     </div>
   );
